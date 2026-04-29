@@ -33,9 +33,9 @@ const FEATURES = [
 ];
 
 const HOW_IT_WORKS = [
-  { step: "1", text: "Читайте короткие модули про типы и модели обратной связи" },
-  { step: "2", text: "Практикуйтесь на реальных рабочих ситуациях" },
-  { step: "3", text: "Получайте мгновенный разбор от ИИ с улучшенным вариантом" },
+  { step: "1", label: "Микрообучение", text: "8 кейсов с вариантами ответа. Объясняешь выбор — получаешь разбор через принципы ВкусВилла" },
+  { step: "2", label: "Практика на кейсах", text: "Пишешь свою формулировку — ИИ оценивает тон, конкретику, соответствие моделям ОС" },
+  { step: "3", label: "Свои ситуации", text: "Описываешь реальную рабочую ситуацию — ИИ предлагает формулировку и объясняет, почему именно так" },
 ];
 
 export default function HomePage() {
@@ -98,10 +98,13 @@ export default function HomePage() {
         <div className="space-y-5">
           {HOW_IT_WORKS.map((item) => (
             <div key={item.step} className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
                 {item.step}
               </div>
-              <p className="text-muted-foreground leading-relaxed pt-1">{item.text}</p>
+              <div>
+                <p className="text-sm font-semibold text-foreground">{item.label}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-0.5">{item.text}</p>
+              </div>
             </div>
           ))}
         </div>

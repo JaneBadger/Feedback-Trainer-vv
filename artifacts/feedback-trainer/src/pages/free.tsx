@@ -154,6 +154,17 @@ export default function FreePage() {
             )}
           </div>
 
+          {/* Alternative version */}
+          {analysis.alternativeVersion && (
+            <div className="bg-card border border-border rounded-2xl p-5 space-y-2">
+              <p className="text-sm font-semibold text-foreground">Альтернативный вариант</p>
+              <p className="text-xs text-muted-foreground">Другая модель ОС — тот же смысл, другой подход</p>
+              <div className="bg-muted/40 rounded-xl p-4 mt-2">
+                <p className="text-sm text-foreground leading-relaxed italic">{analysis.alternativeVersion}</p>
+              </div>
+            </div>
+          )}
+
           {/* Tips */}
           {analysis.tips.length > 0 && (
             <div className="bg-card border border-border rounded-2xl p-5 space-y-3">

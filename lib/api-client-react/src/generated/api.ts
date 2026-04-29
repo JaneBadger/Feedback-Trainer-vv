@@ -23,6 +23,11 @@ import type {
   FeedbackAnalysis,
   HealthStatus,
   ProgressStats,
+  QuizAnswerBody,
+  QuizAnswerResult,
+  QuizCase,
+  QuizWrittenBody,
+  QuizWrittenResult,
   SituationAnalysis,
 } from "./api.schemas";
 
@@ -328,6 +333,81 @@ export function useGetRandomCase<
 }
 
 /**
+ * @summary Get all training quiz cases (Stage 1)
+ */
+export const getGetQuizCasesUrl = () => {
+  return `/api/quiz-cases`;
+};
+
+export const getQuizCases = async (
+  options?: RequestInit,
+): Promise<QuizCase[]> => {
+  return customFetch<QuizCase[]>(getGetQuizCasesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetQuizCasesQueryKey = () => {
+  return [`/api/quiz-cases`] as const;
+};
+
+export const getGetQuizCasesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getQuizCases>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getQuizCases>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetQuizCasesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getQuizCases>>> = ({
+    signal,
+  }) => getQuizCases({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getQuizCases>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetQuizCasesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getQuizCases>>
+>;
+export type GetQuizCasesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all training quiz cases (Stage 1)
+ */
+
+export function useGetQuizCases<
+  TData = Awaited<ReturnType<typeof getQuizCases>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getQuizCases>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetQuizCasesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Analyze user feedback for a case
  */
 export const getAnalyzeFeedbackUrl = () => {
@@ -497,6 +577,178 @@ export const useAnalyzeSituation = <
   TContext
 > => {
   return useMutation(getAnalyzeSituationMutationOptions(options));
+};
+
+/**
+ * @summary Evaluate user's quiz choice and why-reason (adaptive feedback)
+ */
+export const getAnalyzeQuizAnswerUrl = () => {
+  return `/api/feedback/quiz-answer`;
+};
+
+export const analyzeQuizAnswer = async (
+  quizAnswerBody: QuizAnswerBody,
+  options?: RequestInit,
+): Promise<QuizAnswerResult> => {
+  return customFetch<QuizAnswerResult>(getAnalyzeQuizAnswerUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(quizAnswerBody),
+  });
+};
+
+export const getAnalyzeQuizAnswerMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeQuizAnswer>>,
+    TError,
+    { data: BodyType<QuizAnswerBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeQuizAnswer>>,
+  TError,
+  { data: BodyType<QuizAnswerBody> },
+  TContext
+> => {
+  const mutationKey = ["analyzeQuizAnswer"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeQuizAnswer>>,
+    { data: BodyType<QuizAnswerBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeQuizAnswer(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeQuizAnswerMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeQuizAnswer>>
+>;
+export type AnalyzeQuizAnswerMutationBody = BodyType<QuizAnswerBody>;
+export type AnalyzeQuizAnswerMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Evaluate user's quiz choice and why-reason (adaptive feedback)
+ */
+export const useAnalyzeQuizAnswer = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeQuizAnswer>>,
+    TError,
+    { data: BodyType<QuizAnswerBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeQuizAnswer>>,
+  TError,
+  { data: BodyType<QuizAnswerBody> },
+  TContext
+> => {
+  return useMutation(getAnalyzeQuizAnswerMutationOptions(options));
+};
+
+/**
+ * @summary Evaluate user's own written feedback after quiz case
+ */
+export const getAnalyzeQuizWrittenUrl = () => {
+  return `/api/feedback/quiz-written`;
+};
+
+export const analyzeQuizWritten = async (
+  quizWrittenBody: QuizWrittenBody,
+  options?: RequestInit,
+): Promise<QuizWrittenResult> => {
+  return customFetch<QuizWrittenResult>(getAnalyzeQuizWrittenUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(quizWrittenBody),
+  });
+};
+
+export const getAnalyzeQuizWrittenMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeQuizWritten>>,
+    TError,
+    { data: BodyType<QuizWrittenBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeQuizWritten>>,
+  TError,
+  { data: BodyType<QuizWrittenBody> },
+  TContext
+> => {
+  const mutationKey = ["analyzeQuizWritten"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeQuizWritten>>,
+    { data: BodyType<QuizWrittenBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeQuizWritten(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeQuizWrittenMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeQuizWritten>>
+>;
+export type AnalyzeQuizWrittenMutationBody = BodyType<QuizWrittenBody>;
+export type AnalyzeQuizWrittenMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Evaluate user's own written feedback after quiz case
+ */
+export const useAnalyzeQuizWritten = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeQuizWritten>>,
+    TError,
+    { data: BodyType<QuizWrittenBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeQuizWritten>>,
+  TError,
+  { data: BodyType<QuizWrittenBody> },
+  TContext
+> => {
+  return useMutation(getAnalyzeQuizWrittenMutationOptions(options));
 };
 
 /**

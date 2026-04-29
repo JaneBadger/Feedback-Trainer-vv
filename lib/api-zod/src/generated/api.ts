@@ -58,6 +58,25 @@ export const GetRandomCaseResponse = zod.object({
 });
 
 /**
+ * @summary Get all training quiz cases (Stage 1)
+ */
+export const GetQuizCasesResponseItem = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  situation: zod.string(),
+  topic: zod.string(),
+  options: zod.array(
+    zod.object({
+      id: zod.number(),
+      text: zod.string(),
+      type: zod.enum(["toxic", "soft", "correct"]),
+    }),
+  ),
+  correctOptionId: zod.number(),
+});
+export const GetQuizCasesResponse = zod.array(GetQuizCasesResponseItem);
+
+/**
  * @summary Analyze user feedback for a case
  */
 export const AnalyzeFeedbackBody = zod.object({
@@ -124,6 +143,52 @@ export const AnalyzeSituationResponse = zod.object({
   suggestedModel: zod.string(),
   modelDescription: zod.string().optional(),
   tips: zod.array(zod.string()),
+  alternativeVersion: zod.string().optional(),
+});
+
+/**
+ * @summary Evaluate user's quiz choice and why-reason (adaptive feedback)
+ */
+export const AnalyzeQuizAnswerBody = zod.object({
+  caseId: zod.string(),
+  caseSituation: zod.string(),
+  chosenOptionText: zod.string(),
+  isCorrect: zod.boolean(),
+  attempt: zod
+    .number()
+    .describe("How many wrong attempts so far (0 = first try)"),
+  whyReason: zod
+    .string()
+    .describe("User's explanation of why they chose this option"),
+});
+
+export const AnalyzeQuizAnswerResponse = zod.object({
+  reaction: zod.string().describe("Main feedback text from AI"),
+  hint: zod.string().describe("Additional hint for next attempt (if wrong)"),
+  showCorrectAnswer: zod
+    .boolean()
+    .describe("Whether to reveal the correct answer (after 4 failed attempts)"),
+});
+
+/**
+ * @summary Evaluate user's own written feedback after quiz case
+ */
+export const AnalyzeQuizWrittenBody = zod.object({
+  caseId: zod.string(),
+  caseSituation: zod.string(),
+  caseTopic: zod.string(),
+  userText: zod.string(),
+});
+
+export const AnalyzeQuizWrittenResponse = zod.object({
+  hasFact: zod.boolean(),
+  hasAccusation: zod.boolean(),
+  hasSpecificity: zod.boolean(),
+  hasConstructive: zod.boolean(),
+  toneOk: zod.boolean(),
+  comment: zod.string(),
+  improvedVersion: zod.string(),
+  whatToFix: zod.string(),
 });
 
 /**

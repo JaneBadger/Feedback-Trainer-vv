@@ -14,6 +14,8 @@ tags:
     description: Practice cases
   - name: feedback
     description: AI feedback analysis
+  - name: quiz
+    description: Training quiz (Stage 1)
 paths:
   /healthz:
     get:
@@ -79,6 +81,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/Case"
 
+  /quiz-cases:
+    get:
+      operationId: getQuizCases
+      tags: [quiz]
+      summary: Get all training quiz cases (Stage 1)
+      responses:
+        "200":
+          description: List of quiz cases with answer options
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuizCase"
+
   /feedback/analyze:
     post:
       operationId: analyzeFeedback
@@ -116,6 +133,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SituationAnalysis"
+
+  /feedback/quiz-answer:
+    post:
+      operationId: analyzeQuizAnswer
+      tags: [quiz]
+      summary: Evaluate user's quiz choice and why-reason (adaptive feedback)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizAnswerBody"
+      responses:
+        "200":
+          description: Adaptive quiz feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizAnswerResult"
+
+  /feedback/quiz-written:
+    post:
+      operationId: analyzeQuizWritten
+      tags: [quiz]
+      summary: Evaluate user's own written feedback after quiz case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizWrittenBody"
+      responses:
+        "200":
+          description: Written feedback evaluation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizWrittenResult"
 
   /feedback/progress:
     get:
@@ -166,6 +221,134 @@ components:
         - category
         - difficulty
         - hints
+
+    QuizOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        type:
+          type: string
+          enum: [toxic, soft, correct]
+      required:
+        - id
+        - text
+        - type
+
+    QuizCase:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        situation:
+          type: string
+        topic:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizOption"
+        correctOptionId:
+          type: integer
+      required:
+        - id
+        - title
+        - situation
+        - topic
+        - options
+        - correctOptionId
+
+    QuizAnswerBody:
+      type: object
+      properties:
+        caseId:
+          type: string
+        caseSituation:
+          type: string
+        chosenOptionText:
+          type: string
+        isCorrect:
+          type: boolean
+        attempt:
+          type: integer
+          description: "How many wrong attempts so far (0 = first try)"
+        whyReason:
+          type: string
+          description: "User's explanation of why they chose this option"
+      required:
+        - caseId
+        - caseSituation
+        - chosenOptionText
+        - isCorrect
+        - attempt
+        - whyReason
+
+    QuizAnswerResult:
+      type: object
+      properties:
+        reaction:
+          type: string
+          description: "Main feedback text from AI"
+        hint:
+          type: string
+          description: "Additional hint for next attempt (if wrong)"
+        showCorrectAnswer:
+          type: boolean
+          description: "Whether to reveal the correct answer (after 4 failed attempts)"
+      required:
+        - reaction
+        - hint
+        - showCorrectAnswer
+
+    QuizWrittenBody:
+      type: object
+      properties:
+        caseId:
+          type: string
+        caseSituation:
+          type: string
+        caseTopic:
+          type: string
+        userText:
+          type: string
+      required:
+        - caseId
+        - caseSituation
+        - caseTopic
+        - userText
+
+    QuizWrittenResult:
+      type: object
+      properties:
+        hasFact:
+          type: boolean
+        hasAccusation:
+          type: boolean
+        hasSpecificity:
+          type: boolean
+        hasConstructive:
+          type: boolean
+        toneOk:
+          type: boolean
+        comment:
+          type: string
+        improvedVersion:
+          type: string
+        whatToFix:
+          type: string
+      required:
+        - hasFact
+        - hasAccusation
+        - hasSpecificity
+        - hasConstructive
+        - toneOk
+        - comment
+        - improvedVersion
+        - whatToFix
 
     AnalyzeFeedbackBody:
       type: object
@@ -278,6 +461,8 @@ components:
           type: array
           items:
             type: string
+        alternativeVersion:
+          type: string
       required:
         - improvedVersion
         - explanation

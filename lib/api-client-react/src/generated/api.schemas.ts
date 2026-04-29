@@ -35,6 +35,68 @@ export interface Case {
   hints: string[];
 }
 
+export type QuizOptionType =
+  (typeof QuizOptionType)[keyof typeof QuizOptionType];
+
+export const QuizOptionType = {
+  toxic: "toxic",
+  soft: "soft",
+  correct: "correct",
+} as const;
+
+export interface QuizOption {
+  id: number;
+  text: string;
+  type: QuizOptionType;
+}
+
+export interface QuizCase {
+  id: string;
+  title: string;
+  situation: string;
+  topic: string;
+  options: QuizOption[];
+  correctOptionId: number;
+}
+
+export interface QuizAnswerBody {
+  caseId: string;
+  caseSituation: string;
+  chosenOptionText: string;
+  isCorrect: boolean;
+  /** How many wrong attempts so far (0 = first try) */
+  attempt: number;
+  /** User's explanation of why they chose this option */
+  whyReason: string;
+}
+
+export interface QuizAnswerResult {
+  /** Main feedback text from AI */
+  reaction: string;
+  /** Additional hint for next attempt (if wrong) */
+  hint: string;
+  /** Whether to reveal the correct answer (after 4 failed attempts) */
+  showCorrectAnswer: boolean;
+}
+
+export interface QuizWrittenBody {
+  caseId: string;
+  caseSituation: string;
+  caseTopic: string;
+  userText: string;
+}
+
+export interface QuizWrittenResult {
+  hasFact: boolean;
+  hasAccusation: boolean;
+  hasSpecificity: boolean;
+  hasConstructive: boolean;
+  toneOk: boolean;
+  comment: string;
+  improvedVersion: string;
+  whatToFix: string;
+}
+
 export interface AnalyzeFeedbackBody {
   caseId: string;
   caseText: string;
@@ -107,6 +169,7 @@ export interface SituationAnalysis {
   suggestedModel: string;
   modelDescription?: string;
   tips: string[];
+  alternativeVersion?: string;
 }
 
 export interface ProgressStats {
