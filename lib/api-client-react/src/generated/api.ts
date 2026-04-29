@@ -5,18 +5,29 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  AnalyzeFeedbackBody,
+  AnalyzeSituationBody,
+  Case,
+  FeedbackAnalysis,
+  HealthStatus,
+  ProgressStats,
+  SituationAnalysis,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +103,469 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns a list of feedback practice cases
+ * @summary Get all practice cases
+ */
+export const getGetCasesUrl = () => {
+  return `/api/cases`;
+};
+
+export const getCases = async (options?: RequestInit): Promise<Case[]> => {
+  return customFetch<Case[]>(getGetCasesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCasesQueryKey = () => {
+  return [`/api/cases`] as const;
+};
+
+export const getGetCasesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCases>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getCases>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCasesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCases>>> = ({
+    signal,
+  }) => getCases({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCases>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCasesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCases>>
+>;
+export type GetCasesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all practice cases
+ */
+
+export function useGetCases<
+  TData = Awaited<ReturnType<typeof getCases>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getCases>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCasesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get a single practice case
+ */
+export const getGetCaseUrl = (id: string) => {
+  return `/api/cases/${id}`;
+};
+
+export const getCase = async (
+  id: string,
+  options?: RequestInit,
+): Promise<Case> => {
+  return customFetch<Case>(getGetCaseUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCaseQueryKey = (id: string) => {
+  return [`/api/cases/${id}`] as const;
+};
+
+export const getGetCaseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCase>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCaseQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCase>>> = ({
+    signal,
+  }) => getCase(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetCaseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCase>>
+>;
+export type GetCaseQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a single practice case
+ */
+
+export function useGetCase<
+  TData = Awaited<ReturnType<typeof getCase>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCaseQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get a random practice case
+ */
+export const getGetRandomCaseUrl = () => {
+  return `/api/cases/random`;
+};
+
+export const getRandomCase = async (options?: RequestInit): Promise<Case> => {
+  return customFetch<Case>(getGetRandomCaseUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRandomCaseQueryKey = () => {
+  return [`/api/cases/random`] as const;
+};
+
+export const getGetRandomCaseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRandomCase>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getRandomCase>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRandomCaseQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRandomCase>>> = ({
+    signal,
+  }) => getRandomCase({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRandomCase>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetRandomCaseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRandomCase>>
+>;
+export type GetRandomCaseQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a random practice case
+ */
+
+export function useGetRandomCase<
+  TData = Awaited<ReturnType<typeof getRandomCase>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getRandomCase>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetRandomCaseQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Analyze user feedback for a case
+ */
+export const getAnalyzeFeedbackUrl = () => {
+  return `/api/feedback/analyze`;
+};
+
+export const analyzeFeedback = async (
+  analyzeFeedbackBody: AnalyzeFeedbackBody,
+  options?: RequestInit,
+): Promise<FeedbackAnalysis> => {
+  return customFetch<FeedbackAnalysis>(getAnalyzeFeedbackUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(analyzeFeedbackBody),
+  });
+};
+
+export const getAnalyzeFeedbackMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeFeedback>>,
+    TError,
+    { data: BodyType<AnalyzeFeedbackBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeFeedback>>,
+  TError,
+  { data: BodyType<AnalyzeFeedbackBody> },
+  TContext
+> => {
+  const mutationKey = ["analyzeFeedback"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeFeedback>>,
+    { data: BodyType<AnalyzeFeedbackBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeFeedback(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeFeedbackMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeFeedback>>
+>;
+export type AnalyzeFeedbackMutationBody = BodyType<AnalyzeFeedbackBody>;
+export type AnalyzeFeedbackMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyze user feedback for a case
+ */
+export const useAnalyzeFeedback = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeFeedback>>,
+    TError,
+    { data: BodyType<AnalyzeFeedbackBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeFeedback>>,
+  TError,
+  { data: BodyType<AnalyzeFeedbackBody> },
+  TContext
+> => {
+  return useMutation(getAnalyzeFeedbackMutationOptions(options));
+};
+
+/**
+ * @summary Analyze user's own situation in free mode
+ */
+export const getAnalyzeSituationUrl = () => {
+  return `/api/feedback/analyze-situation`;
+};
+
+export const analyzeSituation = async (
+  analyzeSituationBody: AnalyzeSituationBody,
+  options?: RequestInit,
+): Promise<SituationAnalysis> => {
+  return customFetch<SituationAnalysis>(getAnalyzeSituationUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(analyzeSituationBody),
+  });
+};
+
+export const getAnalyzeSituationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeSituation>>,
+    TError,
+    { data: BodyType<AnalyzeSituationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeSituation>>,
+  TError,
+  { data: BodyType<AnalyzeSituationBody> },
+  TContext
+> => {
+  const mutationKey = ["analyzeSituation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeSituation>>,
+    { data: BodyType<AnalyzeSituationBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeSituation(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeSituationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeSituation>>
+>;
+export type AnalyzeSituationMutationBody = BodyType<AnalyzeSituationBody>;
+export type AnalyzeSituationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyze user's own situation in free mode
+ */
+export const useAnalyzeSituation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeSituation>>,
+    TError,
+    { data: BodyType<AnalyzeSituationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeSituation>>,
+  TError,
+  { data: BodyType<AnalyzeSituationBody> },
+  TContext
+> => {
+  return useMutation(getAnalyzeSituationMutationOptions(options));
+};
+
+/**
+ * @summary Get user's session progress stats
+ */
+export const getGetFeedbackProgressUrl = () => {
+  return `/api/feedback/progress`;
+};
+
+export const getFeedbackProgress = async (
+  options?: RequestInit,
+): Promise<ProgressStats> => {
+  return customFetch<ProgressStats>(getGetFeedbackProgressUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFeedbackProgressQueryKey = () => {
+  return [`/api/feedback/progress`] as const;
+};
+
+export const getGetFeedbackProgressQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFeedbackProgress>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFeedbackProgress>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFeedbackProgressQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFeedbackProgress>>
+  > = ({ signal }) => getFeedbackProgress({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFeedbackProgress>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFeedbackProgressQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFeedbackProgress>>
+>;
+export type GetFeedbackProgressQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get user's session progress stats
+ */
+
+export function useGetFeedbackProgress<
+  TData = Awaited<ReturnType<typeof getFeedbackProgress>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFeedbackProgress>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFeedbackProgressQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

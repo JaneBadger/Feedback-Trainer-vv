@@ -1,0 +1,82 @@
+import { Switch, Route, Router as WouterRouter, Link, useLocation } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import HomePage from "@/pages/home";
+import LearnPage from "@/pages/learn";
+import PracticePage from "@/pages/practice";
+import FreePage from "@/pages/free";
+import NotFound from "@/pages/not-found";
+
+const queryClient = new QueryClient();
+
+function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const [location] = useLocation();
+  const isActive = location === href;
+  return (
+    <Link
+      href={href}
+      className={`text-sm font-medium transition-colors px-3 py-1.5 rounded-lg ${
+        isActive
+          ? "bg-primary/10 text-primary"
+          : "text-muted-foreground hover:text-foreground hover:bg-muted"
+      }`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 10L5 7L7 9L10 5L12 7" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <span className="font-semibold text-foreground text-sm">Тренажёр ОС</span>
+          </Link>
+          <nav className="flex items-center gap-1">
+            <NavLink href="/learn">Обучение</NavLink>
+            <NavLink href="/practice">Практика</NavLink>
+            <NavLink href="/free">Свой кейс</NavLink>
+          </nav>
+        </div>
+      </header>
+      <main className="flex-1">{children}</main>
+    </div>
+  );
+}
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={HomePage} />
+      <Route path="/learn" component={LearnPage} />
+      <Route path="/practice" component={PracticePage} />
+      <Route path="/free" component={FreePage} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Layout>
+            <Router />
+          </Layout>
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

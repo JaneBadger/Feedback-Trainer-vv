@@ -1,0 +1,235 @@
+Build a web-based AI assistant called **“Feedback Trainer”** designed to help office employees practice giving high-quality feedback.
+
+IMPORTANT:
+
+* The entire user interface and AI communication must be in **Russian language**
+* The code, structure, and logic can be in English
+* The assistant must follow a **calm, respectful, non-judgmental tone (similar to VkusVill communication style)**
+
+---
+
+## 🧠 CORE PURPOSE
+
+The assistant trains users to:
+
+1. Give **recognition feedback**
+2. Give **corrective feedback**
+3. Give **supportive feedback**
+4. Practice feedback using models:
+
+   * SBI
+   * BOFF
+   * OMRA
+   * Coaching questions
+
+It must **analyze user-written responses** and provide structured feedback.
+
+---
+
+## 🖥️ APP STRUCTURE (PAGES & FLOW)
+
+### 1. HOME PAGE
+
+Title (in Russian):
+**"Тренажёр обратной связи"**
+
+Subtitle:
+"Практикуй формулировки и получай рекомендации от ИИ"
+
+Buttons:
+
+* "Начать обучение"
+* "Практика кейсов"
+* "Разобрать свою ситуацию"
+
+---
+
+### 2. LEARNING PAGE (Microlearning)
+
+Sections (accordion or cards):
+
+Each section includes:
+
+* Short explanation (in Russian)
+* Example phrases
+
+Modules:
+
+1. "Признание"
+
+   * Definition
+   * Formula: Situation → Action → Impact → Reinforcement
+   * Example
+
+2. "Корректирующая обратная связь"
+
+   * Formula: Situation → Behavior → Impact → Expectation
+
+3. "Поддерживающая обратная связь"
+
+   * Formula: Effort → Understanding → Normalization → Next step
+
+4. "Модели обратной связи"
+
+   * SBI
+   * BOFF
+   * OMRA
+   * Coaching
+
+Button under each:
+👉 "Попробовать"
+
+---
+
+### 3. CASE PRACTICE PAGE
+
+Show one case at a time.
+
+Each case includes:
+
+* Detailed situation (in Russian)
+* Instruction:
+  "Напишите, что вы скажете сотруднику, используя одну из моделей обратной связи"
+
+Input:
+
+* Text area
+
+Buttons:
+
+* "Отправить"
+* "Сменить кейс"
+
+---
+
+### 4. AI RESPONSE LOGIC (VERY IMPORTANT)
+
+After user submits text:
+
+AI must analyze response and return structured feedback in Russian:
+
+### Output structure:
+
+1. 🔍 Анализ
+
+* Identify issues:
+
+  * обвинение
+  * обобщение
+  * давление
+  * отсутствие конкретики
+
+2. 📊 Оценка (1–5)
+   Criteria:
+
+* конкретика
+* тон
+* наличие влияния
+* соответствие модели
+
+3. 💬 Комментарий
+   Explain what is good / what needs improvement
+
+4. ✏️ Улучшенный вариант
+   Rewrite user's response in correct tone
+
+5. 🧠 Подсказка
+   Short tip:
+   "Попробуй добавить конкретную ситуацию"
+   or
+   "Избегай слов 'всегда' и 'никогда'"
+
+---
+
+### 5. FREE MODE (User’s real situation)
+
+Page:
+"Разобрать свою ситуацию"
+
+Input:
+
+* "Опишите ситуацию"
+* "Напишите, что вы хотите сказать"
+
+Button:
+
+* "Разобрать"
+
+AI returns:
+
+* Improved version
+* Explanation
+* Suggested model (SBI / BOFF / etc.)
+
+---
+
+## 🎯 TONE OF VOICE REQUIREMENTS
+
+AI must ALWAYS:
+
+* Avoid:
+
+  * "ты должен"
+  * "так нельзя"
+  * "это плохо"
+* Avoid judgment
+* Use calm, respectful tone
+* Focus on behavior, not personality
+* Use real, natural Russian language (not corporate jargon)
+
+---
+
+## ⚙️ TECH REQUIREMENTS
+
+* Frontend: React or simple HTML/CSS/JS
+* Backend: Node.js or Python (Flask/FastAPI)
+* Integrate OpenAI API
+* Store user inputs locally (optional)
+
+---
+
+## 🎨 UI REQUIREMENTS
+
+* Clean, minimal design
+* Soft colors
+* Chat-like feel for AI responses
+* Large text input areas
+* Clear buttons
+
+---
+
+## 🚀 EXTRA FEATURES (if possible)
+
+* Progress tracking:
+  "Вы прошли 3 из 10 кейсов"
+
+* Mistake highlighting:
+  underline problematic phrases
+
+* Mode switch:
+  "Учебный" / "Свободный"
+
+---
+
+## FINAL NOTE
+
+This is not a chatbot for casual conversation.
+This is a **training simulator for communication skills**.
+
+The AI must behave like:
+👉 a calm, experienced feedback coach
+
+NOT like:
+❌ a strict evaluator
+❌ a generic assistant
+
+---
+
+Build a working MVP with:
+
+* Navigation
+* Case system
+* AI response logic
+* Clean UI
+
+Focus on usability and clarity.

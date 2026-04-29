@@ -14,3 +14,124 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns a list of feedback practice cases
+ * @summary Get all practice cases
+ */
+export const GetCasesResponseItem = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  situation: zod.string(),
+  category: zod.enum(["recognition", "corrective", "supportive"]),
+  difficulty: zod.enum(["easy", "medium", "hard"]),
+  hints: zod.array(zod.string()),
+});
+export const GetCasesResponse = zod.array(GetCasesResponseItem);
+
+/**
+ * @summary Get a single practice case
+ */
+export const GetCaseParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetCaseResponse = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  situation: zod.string(),
+  category: zod.enum(["recognition", "corrective", "supportive"]),
+  difficulty: zod.enum(["easy", "medium", "hard"]),
+  hints: zod.array(zod.string()),
+});
+
+/**
+ * @summary Get a random practice case
+ */
+export const GetRandomCaseResponse = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  situation: zod.string(),
+  category: zod.enum(["recognition", "corrective", "supportive"]),
+  difficulty: zod.enum(["easy", "medium", "hard"]),
+  hints: zod.array(zod.string()),
+});
+
+/**
+ * @summary Analyze user feedback for a case
+ */
+export const AnalyzeFeedbackBody = zod.object({
+  caseId: zod.string(),
+  caseText: zod.string(),
+  userResponse: zod.string(),
+  category: zod.string(),
+});
+
+export const analyzeFeedbackResponseScoreSpecificityMax = 5;
+
+export const analyzeFeedbackResponseScoreToneMax = 5;
+
+export const analyzeFeedbackResponseScoreImpactMax = 5;
+
+export const analyzeFeedbackResponseScoreModelAdherenceMax = 5;
+
+export const analyzeFeedbackResponseScoreOverallMax = 5;
+
+export const AnalyzeFeedbackResponse = zod.object({
+  issues: zod.array(
+    zod.object({
+      type: zod.enum([
+        "accusation",
+        "generalization",
+        "pressure",
+        "vagueness",
+        "other",
+      ]),
+      description: zod.string(),
+      phrase: zod.string().optional(),
+    }),
+  ),
+  score: zod.object({
+    specificity: zod
+      .number()
+      .min(1)
+      .max(analyzeFeedbackResponseScoreSpecificityMax),
+    tone: zod.number().min(1).max(analyzeFeedbackResponseScoreToneMax),
+    impact: zod.number().min(1).max(analyzeFeedbackResponseScoreImpactMax),
+    modelAdherence: zod
+      .number()
+      .min(1)
+      .max(analyzeFeedbackResponseScoreModelAdherenceMax),
+    overall: zod.number().min(1).max(analyzeFeedbackResponseScoreOverallMax),
+  }),
+  comment: zod.string(),
+  improvedVersion: zod.string(),
+  tip: zod.string(),
+  detectedModel: zod.string().optional(),
+});
+
+/**
+ * @summary Analyze user's own situation in free mode
+ */
+export const AnalyzeSituationBody = zod.object({
+  situation: zod.string(),
+  userResponse: zod.string(),
+});
+
+export const AnalyzeSituationResponse = zod.object({
+  improvedVersion: zod.string(),
+  explanation: zod.string(),
+  suggestedModel: zod.string(),
+  modelDescription: zod.string().optional(),
+  tips: zod.array(zod.string()),
+});
+
+/**
+ * @summary Get user's session progress stats
+ */
+export const GetFeedbackProgressResponse = zod.object({
+  totalCases: zod.number(),
+  completedCases: zod.number(),
+  averageScore: zod.number(),
+  sessionCount: zod.number(),
+});

@@ -8,3 +8,110 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type CaseCategory = (typeof CaseCategory)[keyof typeof CaseCategory];
+
+export const CaseCategory = {
+  recognition: "recognition",
+  corrective: "corrective",
+  supportive: "supportive",
+} as const;
+
+export type CaseDifficulty =
+  (typeof CaseDifficulty)[keyof typeof CaseDifficulty];
+
+export const CaseDifficulty = {
+  easy: "easy",
+  medium: "medium",
+  hard: "hard",
+} as const;
+
+export interface Case {
+  id: string;
+  title: string;
+  situation: string;
+  category: CaseCategory;
+  difficulty: CaseDifficulty;
+  hints: string[];
+}
+
+export interface AnalyzeFeedbackBody {
+  caseId: string;
+  caseText: string;
+  userResponse: string;
+  category: string;
+}
+
+export interface AnalyzeSituationBody {
+  situation: string;
+  userResponse: string;
+}
+
+export interface FeedbackScore {
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  specificity: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  tone: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  impact: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  modelAdherence: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  overall: number;
+}
+
+export type FeedbackIssueType =
+  (typeof FeedbackIssueType)[keyof typeof FeedbackIssueType];
+
+export const FeedbackIssueType = {
+  accusation: "accusation",
+  generalization: "generalization",
+  pressure: "pressure",
+  vagueness: "vagueness",
+  other: "other",
+} as const;
+
+export interface FeedbackIssue {
+  type: FeedbackIssueType;
+  description: string;
+  phrase?: string;
+}
+
+export interface FeedbackAnalysis {
+  issues: FeedbackIssue[];
+  score: FeedbackScore;
+  comment: string;
+  improvedVersion: string;
+  tip: string;
+  detectedModel?: string;
+}
+
+export interface SituationAnalysis {
+  improvedVersion: string;
+  explanation: string;
+  suggestedModel: string;
+  modelDescription?: string;
+  tips: string[];
+}
+
+export interface ProgressStats {
+  totalCases: number;
+  completedCases: number;
+  averageScore: number;
+  sessionCount: number;
+}

@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: cases
+    description: Practice cases
+  - name: feedback
+    description: AI feedback analysis
 paths:
   /healthz:
     get:
@@ -24,6 +28,108 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /cases:
+    get:
+      operationId: getCases
+      tags: [cases]
+      summary: Get all practice cases
+      description: Returns a list of feedback practice cases
+      responses:
+        "200":
+          description: List of cases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Case"
+
+  /cases/{id}:
+    get:
+      operationId: getCase
+      tags: [cases]
+      summary: Get a single practice case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Case found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Case"
+        "404":
+          description: Case not found
+
+  /cases/random:
+    get:
+      operationId: getRandomCase
+      tags: [cases]
+      summary: Get a random practice case
+      responses:
+        "200":
+          description: A random case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Case"
+
+  /feedback/analyze:
+    post:
+      operationId: analyzeFeedback
+      tags: [feedback]
+      summary: Analyze user feedback for a case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeFeedbackBody"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackAnalysis"
+
+  /feedback/analyze-situation:
+    post:
+      operationId: analyzeSituation
+      tags: [feedback]
+      summary: Analyze user's own situation in free mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeSituationBody"
+      responses:
+        "200":
+          description: Situation analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SituationAnalysis"
+
+  /feedback/progress:
+    get:
+      operationId: getFeedbackProgress
+      tags: [feedback]
+      summary: Get user's session progress stats
+      responses:
+        "200":
+          description: Progress stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +140,163 @@ components:
       required:
         - status
 
+    Case:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        situation:
+          type: string
+        category:
+          type: string
+          enum: [recognition, corrective, supportive]
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        hints:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - title
+        - situation
+        - category
+        - difficulty
+        - hints
+
+    AnalyzeFeedbackBody:
+      type: object
+      properties:
+        caseId:
+          type: string
+        caseText:
+          type: string
+        userResponse:
+          type: string
+        category:
+          type: string
+      required:
+        - caseId
+        - caseText
+        - userResponse
+        - category
+
+    AnalyzeSituationBody:
+      type: object
+      properties:
+        situation:
+          type: string
+        userResponse:
+          type: string
+      required:
+        - situation
+        - userResponse
+
+    FeedbackScore:
+      type: object
+      properties:
+        specificity:
+          type: integer
+          minimum: 1
+          maximum: 5
+        tone:
+          type: integer
+          minimum: 1
+          maximum: 5
+        impact:
+          type: integer
+          minimum: 1
+          maximum: 5
+        modelAdherence:
+          type: integer
+          minimum: 1
+          maximum: 5
+        overall:
+          type: integer
+          minimum: 1
+          maximum: 5
+      required:
+        - specificity
+        - tone
+        - impact
+        - modelAdherence
+        - overall
+
+    FeedbackIssue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [accusation, generalization, pressure, vagueness, other]
+        description:
+          type: string
+        phrase:
+          type: string
+      required:
+        - type
+        - description
+
+    FeedbackAnalysis:
+      type: object
+      properties:
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedbackIssue"
+        score:
+          $ref: "#/components/schemas/FeedbackScore"
+        comment:
+          type: string
+        improvedVersion:
+          type: string
+        tip:
+          type: string
+        detectedModel:
+          type: string
+      required:
+        - issues
+        - score
+        - comment
+        - improvedVersion
+        - tip
+
+    SituationAnalysis:
+      type: object
+      properties:
+        improvedVersion:
+          type: string
+        explanation:
+          type: string
+        suggestedModel:
+          type: string
+        modelDescription:
+          type: string
+        tips:
+          type: array
+          items:
+            type: string
+      required:
+        - improvedVersion
+        - explanation
+        - suggestedModel
+        - tips
+
+    ProgressStats:
+      type: object
+      properties:
+        totalCases:
+          type: integer
+        completedCases:
+          type: integer
+        averageScore:
+          type: number
+        sessionCount:
+          type: integer
+      required:
+        - totalCases
+        - completedCases
+        - averageScore
+        - sessionCount
