@@ -7,6 +7,7 @@ import LearnPage from "@/pages/learn";
 import PracticePage from "@/pages/practice";
 import FreePage from "@/pages/free";
 import TheoryPage from "@/pages/theory";
+import DashboardPage from "@/pages/dashboard";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -35,21 +36,27 @@ function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path d="M2 10L5 7L7 9L10 5L12 7" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </div>
-            <span className="font-semibold text-foreground text-sm">Тренажёр ОС</span>
+            <span className="font-semibold text-foreground text-sm">Тренажёр ОС ВВ</span>
           </Link>
           <nav className="flex items-center gap-1">
             <NavLink href="/theory">Теория</NavLink>
             <NavLink href="/learn">Обучение</NavLink>
             <NavLink href="/practice">Практика</NavLink>
             <NavLink href="/free">Свой кейс</NavLink>
+            <NavLink href="/dashboard">Прогресс</NavLink>
           </nav>
         </div>
       </header>
       <main className="flex-1">{children}</main>
+      <footer className="border-t bg-card/60">
+        <div className="max-w-5xl mx-auto px-4 py-4 text-center text-xs text-muted-foreground">
+          (с) Команда обучения офиса
+        </div>
+      </footer>
     </div>
   );
 }
@@ -62,6 +69,7 @@ function Router() {
       <Route path="/learn" component={LearnPage} />
       <Route path="/practice" component={PracticePage} />
       <Route path="/free" component={FreePage} />
+      <Route path="/dashboard" component={DashboardPage} />
       <Route component={NotFound} />
     </Switch>
   );

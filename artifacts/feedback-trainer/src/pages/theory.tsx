@@ -8,10 +8,9 @@ export default function TheoryPage() {
         </p>
       </div>
 
-      {/* ДНК ВкусВилла */}
       <Section title="ДНК ВкусВилла">
         <div className="mb-4">
-          <Tag color="blue">Эволюционная цель</Tag>
+          <Tag color="purple">Эволюционная цель</Tag>
           <p className="mt-2 text-sm text-foreground font-medium">
             Натуральные продукты доступны каждому
           </p>
@@ -19,26 +18,22 @@ export default function TheoryPage() {
             Цель, которая выходит за рамки компании — объединяет всех сотрудников вокруг единого смысла.
           </p>
         </div>
+        <div className="mb-4">
+          <Tag color="pink">Клиентократия</Tag>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Система, в которой ключевые решения принимаются исходя из интересов покупателя, а не из корпоративной иерархии. Любой сотрудник — оператор поддержки, кассир, менеджер — может самостоятельно решить вопрос, если это соответствует ценностям ВкусВилла.
+          </p>
+        </div>
         <div className="grid md:grid-cols-3 gap-3">
-          <ValueCard
-            number="1"
-            title="Вкусные, натуральные и уникальные продукты"
-            desc="Чистые составы, безопасность, качество. Минимизация риска — максимизация пользы. ВкусВилл сознательно теряет деньги ради этого."
-          />
-          <ValueCard
-            number="2"
-            title="Включённые отношения"
-            desc="Проактивная забота, ответственность и уважение к людям. Включённость — это видеть проблему и брать на себя ответственность, даже если это «не твоя» зона."
-          />
-          <ValueCard
-            number="3"
-            title="Забота о себе и о будущем"
-            desc="Экология, здоровый образ жизни, благотворительность, осознанное потребление. Для тех, кто думает о следе в мире."
-          />
+          <ValueCard number="1" title="Вкусные, натуральные и уникальные продукты"
+            desc="Чистые составы, безопасность, качество. ВкусВилл сознательно теряет деньги ради этого — минимизация риска важнее прибыли." />
+          <ValueCard number="2" title="Включённые отношения"
+            desc="Проактивная забота и уважение. Включённость — видеть проблему и брать ответственность, даже если это «не твоя» зона." />
+          <ValueCard number="3" title="Забота о себе и о будущем"
+            desc="Экология, здоровый образ жизни, осознанное потребление. Для тех, кто думает о следе в мире." />
         </div>
       </Section>
 
-      {/* Принципы лидера */}
       <Section title="ДНК лидера ВкусВилла">
         <div className="grid md:grid-cols-2 gap-3">
           {LEADER_PRINCIPLES.map((p) => (
@@ -47,7 +42,6 @@ export default function TheoryPage() {
         </div>
       </Section>
 
-      {/* Три типа ОС */}
       <Section title="Три типа обратной связи">
         <div className="space-y-4">
           {FEEDBACK_TYPES.map((ft) => (
@@ -56,7 +50,6 @@ export default function TheoryPage() {
         </div>
       </Section>
 
-      {/* Модели */}
       <Section title="Модели формулировок">
         <div className="space-y-4">
           {MODELS.map((m) => (
@@ -65,14 +58,11 @@ export default function TheoryPage() {
         </div>
       </Section>
 
-      {/* Ошибки */}
       <Section title="10 типичных ошибок">
         <div className="grid md:grid-cols-2 gap-3">
           {MISTAKES.map((m, i) => (
             <div key={i} className="flex gap-3 p-3 rounded-lg border bg-card">
-              <span className="text-xs font-bold text-muted-foreground w-5 shrink-0 mt-0.5">
-                {i + 1}.
-              </span>
+              <span className="text-xs font-bold text-muted-foreground w-5 shrink-0 mt-0.5">{i + 1}.</span>
               <div>
                 <p className="text-sm font-medium text-foreground">{m.title}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{m.desc}</p>
@@ -82,16 +72,14 @@ export default function TheoryPage() {
         </div>
       </Section>
 
-      {/* Tone of Voice */}
       <Section title="Tone of Voice ВкусВилла">
         <div className="grid md:grid-cols-2 gap-6">
           <div>
-            <p className="text-xs font-semibold text-green-600 uppercase tracking-wide mb-2">Можно</p>
+            <p className="text-xs font-semibold text-green-600 uppercase tracking-wide mb-2">Правильно</p>
             <ul className="space-y-1.5">
               {TOV_DO.map((t) => (
                 <li key={t} className="flex gap-2 text-sm text-foreground">
-                  <span className="text-green-500 mt-0.5 shrink-0">+</span>
-                  {t}
+                  <span className="text-green-500 mt-0.5 shrink-0">+</span>{t}
                 </li>
               ))}
             </ul>
@@ -101,8 +89,7 @@ export default function TheoryPage() {
             <ul className="space-y-1.5">
               {TOV_DONT.map((t) => (
                 <li key={t} className="flex gap-2 text-sm text-foreground">
-                  <span className="text-red-400 mt-0.5 shrink-0">−</span>
-                  {t}
+                  <span className="text-red-400 mt-0.5 shrink-0">−</span>{t}
                 </li>
               ))}
             </ul>
@@ -124,13 +111,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Tag({ color, children }: { color: string; children: React.ReactNode }) {
   const colors: Record<string, string> = {
-    blue: "bg-primary/10 text-primary",
+    purple: "bg-primary/10 text-primary",
+    pink: "bg-pink-100 text-pink-700",
     green: "bg-green-100 text-green-700",
     orange: "bg-orange-100 text-orange-700",
-    purple: "bg-purple-100 text-purple-700",
   };
   return (
-    <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-semibold ${colors[color] ?? colors.blue}`}>
+    <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-semibold ${colors[color] ?? colors.purple}`}>
       {children}
     </span>
   );
@@ -158,19 +145,10 @@ function PrincipleCard({ title, desc }: { title: string; desc: string }) {
 }
 
 function FeedbackTypeCard({
-  type,
-  tag,
-  tagColor,
-  formula,
-  principles,
-  avoid,
+  type, tag, tagColor, formula, principles, avoid,
 }: {
-  type: string;
-  tag: string;
-  tagColor: string;
-  formula: string[];
-  principles: string[];
-  avoid: string[];
+  type: string; tag: string; tagColor: string;
+  formula: string[]; principles: string[]; avoid: string[];
 }) {
   return (
     <div className="rounded-xl border bg-card p-4 space-y-3">
@@ -216,9 +194,7 @@ function FeedbackTypeCard({
 }
 
 function ModelCard({
-  name,
-  letters,
-  example,
+  name, letters, example,
 }: {
   name: string;
   letters: { letter: string; meaning: string }[];
@@ -226,19 +202,19 @@ function ModelCard({
 }) {
   return (
     <div className="rounded-xl border bg-card p-4 space-y-3">
-      <div className="flex items-center gap-3">
-        <span className="text-lg font-bold text-primary">{name}</span>
-        <div className="flex gap-2 flex-wrap">
-          {letters.map((l) => (
-            <span key={l.letter} className="text-xs">
+      <div className="flex items-start gap-3 flex-wrap">
+        <span className="text-lg font-bold text-primary shrink-0">{name}</span>
+        <div className="flex gap-x-3 gap-y-1 flex-wrap">
+          {letters.map((l, i) => (
+            <span key={i} className="text-xs">
               <span className="font-bold text-foreground">{l.letter}</span>
               <span className="text-muted-foreground"> — {l.meaning}</span>
             </span>
           ))}
         </div>
       </div>
-      <div className="bg-muted/50 rounded-lg p-3">
-        <p className="text-xs text-muted-foreground font-medium mb-1">Пример</p>
+      <div className="bg-accent/40 rounded-lg p-3 border border-accent">
+        <p className="text-xs font-semibold text-primary mb-1.5">Пример</p>
         <p className="text-sm text-foreground italic leading-relaxed">{example}</p>
       </div>
     </div>
@@ -246,30 +222,12 @@ function ModelCard({
 }
 
 const LEADER_PRINCIPLES = [
-  {
-    title: "Скромность лидера",
-    desc: "Концепция важнее эго. Решения принимаются не потому что «я так хочу», а потому что «так правильно для покупателя и команды».",
-  },
-  {
-    title: "Уважение к человеку, а не к функции",
-    desc: "Видеть в людях людей, а не их должность. Включённость начинается с этого.",
-  },
-  {
-    title: "Честность и открытость",
-    desc: "«Ошибка — это подарок»: не замалчивать, а разбирать и системно улучшать. Говорить правду — с командой, с покупателями, с собой.",
-  },
-  {
-    title: "Автономность команды",
-    desc: "Доверять людям принимать решения через ценности. Операторы поддержки решают без согласований — ориентируясь на концепцию.",
-  },
-  {
-    title: "Мышление через клиента",
-    desc: "В любом решении спрашивать: «А что здесь лучше для покупателя?». Финансы важны, но покупатель не должен из решения исчезнуть.",
-  },
-  {
-    title: "Культура съедает стратегию",
-    desc: "Как бы ты ни планировал — решающее значение имеет то, кто и как принимает решения каждый день.",
-  },
+  { title: "Скромность лидера", desc: "Концепция важнее эго. Решения принимаются не потому что «я так хочу», а потому что «так правильно для покупателя и команды»." },
+  { title: "Уважение к человеку, а не к функции", desc: "Видеть в людях людей, а не их должность. Включённость начинается с этого." },
+  { title: "Честность и открытость", desc: "«Ошибка — это подарок»: не замалчивать, а разбирать и улучшать системно. Говорить правду — с командой, с покупателями, с собой." },
+  { title: "Автономность команды", desc: "Доверять людям принимать решения через ценности. Операторы поддержки решают без согласований — ориентируясь на концепцию." },
+  { title: "Мышление через клиента", desc: "В любом решении спрашивать: «А что здесь лучше для покупателя?». Финансы важны, но покупатель не должен из решения исчезнуть." },
+  { title: "Культура съедает стратегию", desc: "Как бы ты ни планировал — решающее значение имеет то, кто и как принимает решения каждый день." },
 ];
 
 const FEEDBACK_TYPES = [
@@ -278,54 +236,24 @@ const FEEDBACK_TYPES = [
     tag: "Закрепление",
     tagColor: "green",
     formula: ["Ситуация", "Действие", "Влияние", "Усиление"],
-    principles: [
-      "Говорить про конкретное действие",
-      "Показывать влияние, а не просто факт",
-      "Говорить вовремя",
-      "Не смешивать с корректировкой",
-    ],
-    avoid: [
-      "«Ты молодец» без конкретики",
-      "«Ну это твоя работа»",
-      "Обесценивание усилий",
-      "Похвала «для галочки»",
-    ],
+    principles: ["Говорить про конкретное действие", "Показывать влияние, а не просто факт", "Говорить вовремя", "Не смешивать с корректировкой"],
+    avoid: ["«Ты молодец» без конкретики", "«Ну это твоя работа»", "Обесценивание усилий", "Похвала «для галочки»"],
   },
   {
     type: "Корректирующая ОС",
     tag: "Изменение поведения",
     tagColor: "orange",
     formula: ["Ситуация", "Поведение", "Влияние", "Ожидание"],
-    principles: [
-      "Фокус на поведении, а не личности",
-      "Спокойно, через факт",
-      "Фокус на улучшение, а не на ошибку",
-      "Предложить альтернативу",
-    ],
-    avoid: [
-      "Обвинение и «всегда/никогда»",
-      "Переход на личность",
-      "Давление: «должен», «нельзя»",
-      "Несколько проблем сразу",
-    ],
+    principles: ["Фокус на поведении, а не личности", "Спокойно, через факт", "Фокус на улучшение, а не на ошибку", "Предложить альтернативу"],
+    avoid: ["Обвинение и «всегда/никогда»", "Переход на личность", "Давление: «должен», «нельзя»", "Несколько проблем сразу"],
   },
   {
     type: "Поддерживающая ОС",
     tag: "Снятие напряжения",
     tagColor: "purple",
     formula: ["Факт/усилие", "Понимание", "Нормализация", "Следующий шаг"],
-    principles: [
-      "Сначала признать усилие или состояние",
-      "Помочь увидеть следующий шаг",
-      "Нормализовать без обесценивания",
-      "Вернуть способность действовать",
-    ],
-    avoid: [
-      "«Ничего страшного» (обесценивание)",
-      "«Надо собраться» (давление)",
-      "Сразу советы без признания",
-      "Игнорировать состояние",
-    ],
+    principles: ["Сначала признать усилие или состояние", "Помочь увидеть следующий шаг", "Нормализовать без обесценивания", "Вернуть способность действовать"],
+    avoid: ["«Ничего страшного» (обесценивание)", "«Надо собраться» (давление)", "Сразу советы без признания", "Игнорировать состояние"],
   },
 ];
 
@@ -333,40 +261,38 @@ const MODELS = [
   {
     name: "SBI",
     letters: [
-      { letter: "S", meaning: "Situation (ситуация — когда это произошло)" },
-      { letter: "B", meaning: "Behaviour (поведение — что именно сделал)" },
-      { letter: "I", meaning: "Impact (влияние — что изменилось из-за этого)" },
+      { letter: "S", meaning: "Situation — ситуация, когда это произошло" },
+      { letter: "B", meaning: "Behaviour — поведение, что именно сделал" },
+      { letter: "I", meaning: "Impact — влияние, что изменилось из-за этого" },
     ],
-    example:
-      "«На встрече с командой маркетинга сегодня ты несколько раз перебивал коллег и говорил «это вообще не так». После этого разговор стал напряжённым, и обсуждение остановилось.»",
+    example: "«На встрече с командой маркетинга сегодня ты несколько раз перебивал коллег и говорил «это вообще не так». После этого разговор стал напряжённым, и обсуждение остановилось.»",
   },
   {
     name: "BOFF",
     letters: [
-      { letter: "B", meaning: "Behaviour (поведение)" },
-      { letter: "O", meaning: "Observation (что именно произошло)" },
-      { letter: "F1", meaning: "Feeling (без обвинения)" },
-      { letter: "F2", meaning: "Future (факт результата / что дальше)" },
+      { letter: "B", meaning: "Behaviour — поведение" },
+      { letter: "O", meaning: "Observation — что именно произошло" },
+      { letter: "F", meaning: "Feeling — без обвинения, про ощущение" },
+      { letter: "F", meaning: "Future — что дальше / результат" },
     ],
-    example:
-      "«В чате сегодня ты написал «с этим невозможно работать». Я почувствовал напряжение, и после этого несколько человек вообще перестали писать.»",
+    example: "«В чате сегодня ты написал «с этим невозможно работать». Я почувствовал напряжение, и после этого несколько человек вообще перестали писать.»",
   },
   {
     name: "OMRA",
     letters: [
-      { letter: "O", meaning: "Observation (наблюдение)" },
-      { letter: "M", meaning: "Meaning (смысл — как это воспринимается)" },
-      { letter: "R", meaning: "Reaction (реакция)" },
-      { letter: "A", meaning: "Alternative (как можно по-другому)" },
+      { letter: "O", meaning: "Observation — наблюдение" },
+      { letter: "M", meaning: "Meaning — смысл, как это воспринимается" },
+      { letter: "R", meaning: "Reaction — реакция" },
+      { letter: "A", meaning: "Alternative — как можно по-другому" },
     ],
-    example:
-      "«На встречах ты часто сразу говоришь, что идея не подходит. Это воспринимается как критика до обсуждения. Из-за этого люди начинают меньше предлагать идеи. Давай сначала обсуждать вариант, а потом уже говорить, что можно улучшить.»",
+    example: "«На встречах ты часто сразу говоришь, что идея не подходит. Это воспринимается как критика до обсуждения. Из-за этого люди начинают меньше предлагать идеи. Давай сначала обсуждать вариант, а потом уже говорить, что можно улучшить.»",
   },
   {
-    name: "Коучинговая модель",
-    letters: [{ letter: "Вопрос", meaning: "не говорить, что неправильно — спросить, чтобы человек сам увидел" }],
-    example:
-      "«Как тебе кажется, всем комфортно успевать высказаться на встречах?» — человек сам приходит к осознанию, без давления.",
+    name: "Coaching",
+    letters: [
+      { letter: "Вопрос", meaning: "не говорить, что неправильно — спросить, чтобы человек сам увидел" },
+    ],
+    example: "«Как тебе кажется, всем комфортно успевать высказаться на встречах?» — человек сам приходит к осознанию, без давления.",
   },
 ];
 
