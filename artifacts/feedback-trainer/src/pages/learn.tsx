@@ -1,5 +1,75 @@
 import { useState } from "react";
 import { Link } from "wouter";
+
+const MODEL_HINTS: Record<string, { letters: { letter: string; meaning: string }[]; example: string }> = {
+  SBI: {
+    letters: [
+      { letter: "S", meaning: "Situation — ситуация, когда это произошло" },
+      { letter: "B", meaning: "Behaviour — поведение, что именно сделал" },
+      { letter: "I", meaning: "Impact — влияние, что изменилось из-за этого" },
+    ],
+    example: "«На встрече ты перебил коллегу — обсуждение остановилось, команда не успела высказаться.»",
+  },
+  BOFF: {
+    letters: [
+      { letter: "B", meaning: "Behaviour — поведение" },
+      { letter: "O", meaning: "Observation — что именно произошло" },
+      { letter: "F", meaning: "Feeling — ощущение, без обвинения" },
+      { letter: "F", meaning: "Future — что дальше / как изменить" },
+    ],
+    example: "«В чате ты написал «с этим невозможно работать» — я почувствовал напряжение, после этого люди перестали писать.»",
+  },
+  OMRA: {
+    letters: [
+      { letter: "O", meaning: "Observation — наблюдение" },
+      { letter: "M", meaning: "Meaning — смысл, как это воспринимается" },
+      { letter: "R", meaning: "Reaction — реакция" },
+      { letter: "A", meaning: "Alternative — как можно по-другому" },
+    ],
+    example: "«Ты сразу говоришь, что идея не подходит — это воспринимается как критика, люди перестают предлагать. Давай сначала обсуждать.»",
+  },
+  Coaching: {
+    letters: [
+      { letter: "Q", meaning: "Question — задай вопрос, чтобы человек сам пришёл к ответу" },
+    ],
+    example: "«Как тебе кажется, всем комфортно успевать высказаться на встречах?»",
+  },
+};
+
+function ModelHintButton({ name, openModel, setOpenModel }: { name: string; openModel: string | null; setOpenModel: (m: string | null) => void }) {
+  const isOpen = openModel === name;
+  const hint = MODEL_HINTS[name];
+  return (
+    <span className="inline-flex flex-col">
+      <button
+        type="button"
+        onClick={() => setOpenModel(isOpen ? null : name)}
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border transition-all ${isOpen ? "bg-primary text-primary-foreground border-primary" : "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"}`}
+      >
+        {name}
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className={`transition-transform ${isOpen ? "rotate-180" : ""}`}>
+          <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+      {isOpen && (
+        <span className="block mt-1.5 p-3 rounded-xl border border-primary/20 bg-white shadow-md space-y-2 text-left min-w-[240px] z-10 animate-in fade-in-0 slide-in-from-top-2 duration-200">
+          <span className="block space-y-1.5">
+            {hint.letters.map((l, i) => (
+              <span key={i} className="flex items-start gap-2">
+                <span className="w-6 h-6 rounded-md bg-primary/10 text-primary text-xs font-black flex items-center justify-center shrink-0">{l.letter}</span>
+                <span className="text-xs text-foreground leading-snug pt-0.5">{l.meaning}</span>
+              </span>
+            ))}
+          </span>
+          <span className="block pt-1 border-t border-primary/10">
+            <span className="block text-xs font-semibold text-primary mb-1">Пример</span>
+            <span className="block text-xs text-muted-foreground italic leading-relaxed">{hint.example}</span>
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
 import {
   useGetQuizCases,
   useAnalyzeQuizAnswer,
@@ -74,6 +144,7 @@ export default function LearnPage() {
   const [currentCaseIndex, setCurrentCaseIndex] = useState(0);
   const [completedCount, setCompletedCount] = useState(0);
   const [state, setState] = useState<QuizState>(INITIAL_STATE);
+  const [openModel, setOpenModel] = useState<string | null>(null);
 
   const analyzeAnswerMutation = useAnalyzeQuizAnswer();
   const analyzeWrittenMutation = useAnalyzeQuizWritten();
@@ -440,11 +511,16 @@ export default function LearnPage() {
 
       {state.phase === "write-own" && (
         <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
-          <div className="space-y-1">
+          <div className="space-y-2">
             <p className="text-sm font-medium text-foreground">Теперь напиши свой вариант обратной связи</p>
             <p className="text-xs text-muted-foreground">
-              Сформулируй, что именно ты скажешь сотруднику. Используй одну из моделей: SBI, BOFF, OMRA или коучинговый вопрос.
+              Сформулируй, что именно ты скажешь сотруднику. Используй одну из моделей:
             </p>
+            <div className="flex flex-wrap gap-2 pt-0.5">
+              {(["SBI", "BOFF", "OMRA", "Coaching"] as const).map((m) => (
+                <ModelHintButton key={m} name={m} openModel={openModel} setOpenModel={setOpenModel} />
+              ))}
+            </div>
           </div>
           <textarea
             value={state.ownText}
