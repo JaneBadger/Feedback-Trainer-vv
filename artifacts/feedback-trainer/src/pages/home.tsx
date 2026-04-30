@@ -157,42 +157,79 @@ export default function HomePage() {
         <div>
           <div className="text-center mb-8">
             <h2 className="text-xl font-bold text-foreground">Как проходит обучение</h2>
-            <p className="text-muted-foreground text-sm mt-1">Три шага — теория, проверка знаний, практика</p>
+            <p className="text-muted-foreground text-sm mt-1">Четыре шага — теория, обучение, практика, свой кейс</p>
           </div>
           <div className="space-y-4">
-            {[
+            {([
               {
-                step: "1", color: "bg-primary text-primary-foreground",
-                label: "Выбери роль и читай теорию",
-                text: "Три блока: модели ОС, типичные ошибки, ДНК ВкусВилла. После каждого блока — 3 проверочных вопроса. Отвечаешь правильно — открывается следующий блок.",
-                href: "/theory", linkText: "Открыть теорию",
+                step: "1",
+                color: "bg-primary text-primary-foreground",
+                label: "Изучи теорию",
+                text: "Пять блоков: типы ОС, модели, типичные ошибки, ДНК ВкусВилла и памятка «Общаемся по-вкусвилловски». После каждого блока — проверочные вопросы.",
+                href: "/theory",
+                linkText: "Открыть теорию",
+                unlocked: true,
+                done: progress.theoryDone,
               },
               {
-                step: "2", color: "bg-pink-100 text-pink-700",
+                step: "2",
+                color: progress.theoryDone ? "bg-pink-100 text-pink-700" : "bg-muted text-muted-foreground",
                 label: "Тренируйся на кейсах",
                 text: "Получаешь реальную рабочую ситуацию. Выбираешь вариант ОС и объясняешь свой выбор — ИИ даёт разбор через принципы ВкусВилла.",
-                href: "/learn", linkText: "Перейти к кейсам",
+                href: "/learn",
+                linkText: "Перейти к кейсам",
+                unlocked: progress.theoryDone,
+                done: progress.learnDone,
               },
               {
-                step: "3", color: "bg-purple-100 text-purple-700",
+                step: "3",
+                color: progress.learnDone ? "bg-purple-100 text-purple-700" : "bg-muted text-muted-foreground",
                 label: "Практикуй в свободном режиме",
-                text: "Пишешь обратную связь своими словами — ИИ оценивает по 5 критериям, предлагает улучшенный вариант. Или разбираешь реальную ситуацию из жизни.",
-                href: "/practice", linkText: "Открыть практику",
+                text: "Пишешь обратную связь своими словами — ИИ оценивает по 5 критериям, предлагает улучшенный вариант.",
+                href: "/practice",
+                linkText: "Открыть практику",
+                unlocked: progress.learnDone,
+                done: progress.practiceDone,
               },
-            ].map((item) => (
-              <div key={item.step} className="flex gap-5 p-5 bg-card border border-border rounded-2xl hover:shadow-sm transition-shadow">
+              {
+                step: "4",
+                color: progress.practiceDone ? "bg-amber-100 text-amber-700" : "bg-muted text-muted-foreground",
+                label: "Разбери свою ситуацию",
+                text: "Опиши реальную рабочую ситуацию из своей жизни — ИИ поможет сформулировать обратную связь по принципам ВкусВилла.",
+                href: "/free",
+                linkText: "Разобрать свою ситуацию",
+                unlocked: progress.practiceDone,
+                done: false,
+              },
+            ] as { step: string; color: string; label: string; text: string; href: string; linkText: string; unlocked: boolean; done: boolean }[]).map((item) => (
+              <div
+                key={item.step}
+                className={`flex gap-5 p-5 border rounded-2xl transition-shadow ${
+                  item.unlocked
+                    ? "bg-card border-border hover:shadow-sm"
+                    : "bg-muted/30 border-border/50 opacity-60"
+                }`}
+              >
                 <div className={`w-9 h-9 rounded-full text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 ${item.color}`}>
-                  {item.step}
+                  {item.done ? "✓" : item.step}
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-foreground">{item.label}</p>
+                  <p className={`text-sm font-semibold ${item.unlocked ? "text-foreground" : "text-muted-foreground"}`}>
+                    {item.label}
+                  </p>
                   <p className="text-sm text-muted-foreground leading-relaxed mt-1">{item.text}</p>
-                  <Link href={item.href} className="inline-flex items-center gap-1 mt-2 text-xs text-primary font-medium hover:underline">
-                    {item.linkText}
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                      <path d="M2 6H10M7 3L10 6L7 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </Link>
+                  {item.unlocked ? (
+                    <Link href={item.href} className="inline-flex items-center gap-1 mt-2 text-xs text-primary font-medium hover:underline">
+                      {item.linkText}
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M2 6H10M7 3L10 6L7 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </Link>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 mt-2 text-xs text-muted-foreground/50 cursor-not-allowed select-none">
+                      🔒 Завершите предыдущий этап
+                    </span>
+                  )}
                 </div>
               </div>
             ))}

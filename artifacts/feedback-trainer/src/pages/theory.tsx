@@ -4,7 +4,7 @@ import { useRole } from "@/contexts/role-context";
 
 /* ─── Storage ─────────────────────────────────────────────── */
 
-type StepId = "types" | "models" | "mistakes" | "dna" | "done";
+type StepId = "types" | "models" | "mistakes" | "dna" | "comm" | "done";
 
 interface SavedState {
   step: StepId;
@@ -12,9 +12,10 @@ interface SavedState {
   modelsAnswers: (number | null)[];
   mistakesAnswers: (number | null)[];
   dnaAnswers: (number | null)[];
+  commAnswers: (number | null)[];
 }
 
-const STEPS: StepId[] = ["types", "models", "mistakes", "dna", "done"];
+const STEPS: StepId[] = ["types", "models", "mistakes", "dna", "comm", "done"];
 
 function nextStep(s: StepId): StepId {
   const idx = STEPS.indexOf(s);
@@ -24,7 +25,11 @@ function nextStep(s: StepId): StepId {
 function loadState(key: string): SavedState {
   try {
     const raw = localStorage.getItem(key);
-    if (raw) return JSON.parse(raw) as SavedState;
+    if (raw) {
+      const parsed = JSON.parse(raw) as SavedState;
+      if (!parsed.commAnswers) parsed.commAnswers = [null, null, null];
+      return parsed;
+    }
   } catch {}
   return {
     step: "types",
@@ -32,6 +37,7 @@ function loadState(key: string): SavedState {
     modelsAnswers: [null, null, null, null],
     mistakesAnswers: [null, null, null],
     dnaAnswers: [null, null, null],
+    commAnswers: [null, null, null],
   };
 }
 
@@ -307,7 +313,7 @@ export default function TheoryPage() {
   const advance = () => update({ step: nextStep(saved.step) });
 
   if (saved.step === "done") {
-    return <DoneScreen onReview={() => {}} />;
+    return <DoneScreen storageKey={storageKey} />;
   }
 
   return (
@@ -319,7 +325,7 @@ export default function TheoryPage() {
         </Link>
         <h1 className="text-2xl font-bold text-foreground mb-1">Теория и принципы</h1>
         <div className="flex gap-2 mt-3">
-          {(["types", "models", "mistakes", "dna"] as StepId[]).map((s) => {
+          {(["types", "models", "mistakes", "dna", "comm"] as StepId[]).map((s) => {
             const idx = STEPS.indexOf(s);
             const cur = STEPS.indexOf(saved.step);
             return (
@@ -383,7 +389,19 @@ export default function TheoryPage() {
             a[i] = sel;
             update({ dnaAnswers: a });
           }}
-          onNext={() => update({ step: "done" })}
+          onNext={advance}
+        />
+      )}
+
+      {saved.step === "comm" && (
+        <CommBlock
+          answers={saved.commAnswers}
+          onAnswer={(i, sel) => {
+            const a = [...saved.commAnswers];
+            a[i] = sel;
+            update({ commAnswers: a });
+          }}
+          onNext={advance}
         />
       )}
     </div>
@@ -406,9 +424,17 @@ function StackBlock({
   onNext: () => void;
 }) {
   const answeredCount = answers.filter((a) => a !== null).length;
+  const [quizOpen, setQuizOpen] = useState(() => answeredCount > 0);
   const [confirmed, setConfirmed] = useState(() => answeredCount);
   const visibleCount = Math.min(confirmed + 1, items.length);
+  const quizRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (quizOpen && confirmed === 0) {
+      quizRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [quizOpen]);
 
   useEffect(() => {
     if (confirmed > 0) {
@@ -420,25 +446,39 @@ function StackBlock({
     <section className="space-y-8">
       <BlockHeader title={blockTitle} />
 
-      {items.slice(0, visibleCount).map((item, i) => (
-        <div key={i} className="space-y-4" ref={i === visibleCount - 1 ? bottomRef : undefined}>
-          {item.content && <div>{item.content}</div>}
+      <div className="space-y-6">
+        {items.map((item, i) => item.content && <div key={i}>{item.content}</div>)}
+      </div>
 
-          <QuizCard
-            question={item.question}
-            options={item.options}
-            correct={item.correct}
-            explanation={item.explanation}
-            selected={answers[i]}
-            onSelect={(sel) => onAnswer(i, sel)}
-            questionNum={i + 1}
-            total={items.length}
-            onNext={i < items.length - 1
-              ? () => setConfirmed((prev) => prev + 1)
-              : onNext}
-          />
+      {!quizOpen ? (
+        <button
+          onClick={() => setQuizOpen(true)}
+          className="w-full py-3 rounded-xl border-2 border-primary/30 text-primary font-semibold hover:bg-primary/5 transition-all"
+        >
+          Проверить себя →
+        </button>
+      ) : (
+        <div ref={quizRef} className="border-t pt-6 space-y-6">
+          <p className="text-sm font-semibold text-foreground">Проверь себя</p>
+          {items.slice(0, visibleCount).map((item, i) => (
+            <div key={i} ref={i === visibleCount - 1 ? bottomRef : undefined}>
+              <QuizCard
+                question={item.question}
+                options={item.options}
+                correct={item.correct}
+                explanation={item.explanation}
+                selected={answers[i]}
+                onSelect={(sel) => onAnswer(i, sel)}
+                questionNum={i + 1}
+                total={items.length}
+                onNext={i < items.length - 1
+                  ? () => setConfirmed((prev) => prev + 1)
+                  : onNext}
+              />
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </section>
   );
 }
@@ -455,9 +495,17 @@ function MistakesBlock({
   onNext: () => void;
 }) {
   const answeredCount = answers.filter((a) => a !== null).length;
+  const [quizOpen, setQuizOpen] = useState(() => answeredCount > 0);
   const [confirmed, setConfirmed] = useState(() => answeredCount);
   const visibleCount = Math.min(confirmed + 1, MISTAKES_QUESTIONS.length);
+  const quizRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (quizOpen && confirmed === 0) {
+      quizRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [quizOpen]);
 
   useEffect(() => {
     if (confirmed > 0) {
@@ -510,26 +558,35 @@ function MistakesBlock({
         </div>
       </div>
 
-      <div className="border-t pt-6 space-y-6">
-        <p className="text-sm font-semibold text-foreground">Проверь себя</p>
-        {MISTAKES_QUESTIONS.slice(0, visibleCount).map((q, i) => (
-          <div key={i} ref={i === visibleCount - 1 ? bottomRef : undefined}>
-            <QuizCard
-              question={q.question}
-              options={q.options}
-              correct={q.correct}
-              explanation={q.explanation}
-              selected={answers[i]}
-              onSelect={(sel) => onAnswer(i, sel)}
-              questionNum={i + 1}
-              total={MISTAKES_QUESTIONS.length}
-              onNext={i < MISTAKES_QUESTIONS.length - 1
-                ? () => setConfirmed((prev) => prev + 1)
-                : onNext}
-            />
-          </div>
-        ))}
-      </div>
+      {!quizOpen ? (
+        <button
+          onClick={() => setQuizOpen(true)}
+          className="w-full py-3 rounded-xl border-2 border-primary/30 text-primary font-semibold hover:bg-primary/5 transition-all"
+        >
+          Проверить себя →
+        </button>
+      ) : (
+        <div ref={quizRef} className="border-t pt-6 space-y-6">
+          <p className="text-sm font-semibold text-foreground">Проверь себя</p>
+          {MISTAKES_QUESTIONS.slice(0, visibleCount).map((q, i) => (
+            <div key={i} ref={i === visibleCount - 1 ? bottomRef : undefined}>
+              <QuizCard
+                question={q.question}
+                options={q.options}
+                correct={q.correct}
+                explanation={q.explanation}
+                selected={answers[i]}
+                onSelect={(sel) => onAnswer(i, sel)}
+                questionNum={i + 1}
+                total={MISTAKES_QUESTIONS.length}
+                onNext={i < MISTAKES_QUESTIONS.length - 1
+                  ? () => setConfirmed((prev) => prev + 1)
+                  : onNext}
+              />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -548,9 +605,17 @@ function DnaBlock({
   onNext: () => void;
 }) {
   const answeredCount = answers.filter((a) => a !== null).length;
+  const [quizOpen, setQuizOpen] = useState(() => answeredCount > 0);
   const [confirmed, setConfirmed] = useState(() => answeredCount);
   const visibleCount = Math.min(confirmed + 1, DNA_QUESTIONS.length);
+  const quizRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (quizOpen && confirmed === 0) {
+      quizRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [quizOpen]);
 
   useEffect(() => {
     if (confirmed > 0) {
@@ -592,38 +657,214 @@ function DnaBlock({
         </div>
       </div>
 
-      <div className="border-t pt-6 space-y-6">
-        <p className="text-sm font-semibold text-foreground">Проверь себя</p>
-        {DNA_QUESTIONS.slice(0, visibleCount).map((q, i) => (
-          <div key={i} ref={i === visibleCount - 1 ? bottomRef : undefined}>
-            <QuizCard
-              question={q.question}
-              options={q.options}
-              correct={q.correct}
-              explanation={q.explanation}
-              selected={answers[i]}
-              onSelect={(sel) => onAnswer(i, sel)}
-              questionNum={i + 1}
-              total={DNA_QUESTIONS.length}
-              onNext={i < DNA_QUESTIONS.length - 1
-                ? () => setConfirmed((prev) => prev + 1)
-                : onNext}
-            />
+      {!quizOpen ? (
+        <button
+          onClick={() => setQuizOpen(true)}
+          className="w-full py-3 rounded-xl border-2 border-primary/30 text-primary font-semibold hover:bg-primary/5 transition-all"
+        >
+          Проверить себя →
+        </button>
+      ) : (
+        <div ref={quizRef} className="border-t pt-6 space-y-6">
+          <p className="text-sm font-semibold text-foreground">Проверь себя</p>
+          {DNA_QUESTIONS.slice(0, visibleCount).map((q, i) => (
+            <div key={i} ref={i === visibleCount - 1 ? bottomRef : undefined}>
+              <QuizCard
+                question={q.question}
+                options={q.options}
+                correct={q.correct}
+                explanation={q.explanation}
+                selected={answers[i]}
+                onSelect={(sel) => onAnswer(i, sel)}
+                questionNum={i + 1}
+                total={DNA_QUESTIONS.length}
+                onNext={i < DNA_QUESTIONS.length - 1
+                  ? () => setConfirmed((prev) => prev + 1)
+                  : onNext}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ─── CommBlock — Общаемся по-вкусвилловски ───────────────── */
+
+interface SimpleQItem {
+  question: string;
+  options: string[];
+  correct: number;
+  explanation: string;
+}
+
+const COMM_QUESTIONS: SimpleQItem[] = [
+  {
+    question: "Какой вариант лучше всего отражает принцип дружелюбного общения во ВкусВилл?",
+    options: [
+      "Пишите только по делу, без лишних разговоров",
+      "Я выше по должности, поэтому сначала согласуй со мной",
+      "Можно обратиться к любому коллеге напрямую, общаемся на равных и уважительно",
+      "Общение должно быть строго формальным",
+    ],
+    correct: 2,
+    explanation: "Во ВкусВилл важна горизонтальная коммуникация — без барьеров и формальной дистанции. Дружелюбие — это уважение и доступность. Любой сотрудник может обратиться напрямую, независимо от роли.",
+  },
+  {
+    question: "Как правильно давать обратную связь коллеге?",
+    options: [
+      "Ты сделал плохо, нужно исправить",
+      "Ты постоянно так делаешь",
+      "В этой задаче не были учтены комментарии, из-за этого пришлось переделывать, давай обсудим, как это учесть дальше",
+      "Ну это было не очень",
+    ],
+    correct: 2,
+    explanation: "Фокус на действиях, а не на личности. Есть конкретика и влияние, а не оценка. Во ВкусВилл важно давать обратную связь спокойно и аргументированно — чтобы улучшать результат, а не разрушать отношения.",
+  },
+  {
+    question: "Какой вариант соответствует принципу «полезной коммуникации»?",
+    options: [
+      "Добавлять в чат всех подряд «на всякий случай»",
+      "Использовать CapsLock, чтобы быстрее заметили",
+      "Чётко формулировать вопрос и писать по делу тем, кого это касается",
+      "Отправлять голосовые сообщения без предупреждения",
+    ],
+    correct: 2,
+    explanation: "Полезная коммуникация — это экономия времени и ясность. Важно писать конкретно и привлекать только тех, кто вовлечён в задачу. Во ВкусВилл ценится уважение к времени коллег.",
+  },
+];
+
+function CommBlock({
+  answers,
+  onAnswer,
+  onNext,
+}: {
+  answers: (number | null)[];
+  onAnswer: (idx: number, selected: number) => void;
+  onNext: () => void;
+}) {
+  const answeredCount = answers.filter((a) => a !== null).length;
+  const [quizOpen, setQuizOpen] = useState(() => answeredCount > 0);
+  const [confirmed, setConfirmed] = useState(() => answeredCount);
+  const visibleCount = Math.min(confirmed + 1, COMM_QUESTIONS.length);
+  const quizRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (quizOpen && confirmed === 0) {
+      quizRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [quizOpen]);
+
+  useEffect(() => {
+    if (confirmed > 0) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [confirmed]);
+
+  return (
+    <section className="space-y-6">
+      <BlockHeader title="Общаемся по-вкусвилловски" />
+
+      <div className="p-4 rounded-xl border bg-amber-50 border-amber-200 space-y-2">
+        <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide">Памятка</p>
+        <p className="text-sm text-amber-900 leading-relaxed">
+          Бережное отношение в реальном и цифровом пространстве создаёт плодотворную среду, раскрывает потенциал и лучшие стороны в каждом.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        {[
+          {
+            tag: "Дружелюбно",
+            color: "bg-green-50 border-green-200",
+            tagColor: "text-green-700",
+            items: [
+              "Общаемся на «ты», легко, приветливо и на равных",
+              "К любому коллеге можно обратиться с вопросом напрямую, независимо от должностей",
+              "Не оскорбляем и не повышаем голос на коллег, клиентов, партнёров",
+              "Принимаем и делимся обратной связью — аргументированно, спокойно, комфортно",
+              "Подмечаем то, что нравится в работе коллег, а не только ошибки",
+            ],
+          },
+          {
+            tag: "Честно",
+            color: "bg-blue-50 border-blue-200",
+            tagColor: "text-blue-700",
+            items: [
+              "Не распространяем неподтверждённую или конфиденциальную информацию",
+              "Говорим открыто, если ошиблись, не умалчиваем это",
+            ],
+          },
+          {
+            tag: "Полезно",
+            color: "bg-purple-50 border-purple-200",
+            tagColor: "text-purple-700",
+            items: [
+              "Направляем обратную связь на действия коллеги, а не на личность",
+              "Чётко и логично доносим мысль, расставляем акценты",
+              "Добавляем в обсуждение только тех, кого непосредственно касается тема",
+              "Отвечаем коллегам в течение суток в рабочие дни",
+              "Не используем аудиосообщения без согласия собеседника",
+            ],
+          },
+        ].map((section) => (
+          <div key={section.tag} className={`p-4 rounded-xl border ${section.color} space-y-2`}>
+            <p className={`text-xs font-bold uppercase tracking-wide ${section.tagColor}`}>{section.tag}</p>
+            <ul className="space-y-1.5">
+              {section.items.map((item) => (
+                <li key={item} className="flex gap-2 text-sm text-foreground">
+                  <span className={`mt-1 shrink-0 ${section.tagColor}`}>·</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>
+
+      {!quizOpen ? (
+        <button
+          onClick={() => setQuizOpen(true)}
+          className="w-full py-3 rounded-xl border-2 border-primary/30 text-primary font-semibold hover:bg-primary/5 transition-all"
+        >
+          Проверить себя →
+        </button>
+      ) : (
+        <div ref={quizRef} className="border-t pt-6 space-y-6">
+          <p className="text-sm font-semibold text-foreground">Проверь себя</p>
+          {COMM_QUESTIONS.slice(0, visibleCount).map((q, i) => (
+            <div key={i} ref={i === visibleCount - 1 ? bottomRef : undefined}>
+              <QuizCard
+                question={q.question}
+                options={q.options}
+                correct={q.correct}
+                explanation={q.explanation}
+                selected={answers[i]}
+                onSelect={(sel) => onAnswer(i, sel)}
+                questionNum={i + 1}
+                total={COMM_QUESTIONS.length}
+                onNext={i < COMM_QUESTIONS.length - 1
+                  ? () => setConfirmed((prev) => prev + 1)
+                  : onNext}
+              />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
 /* ─── Done screen ─────────────────────────────────────────── */
 
-function DoneScreen({ onReview }: { onReview: () => void }) {
+function DoneScreen({ storageKey }: { storageKey: string }) {
   return (
     <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6">
       <div className="text-6xl">🎓</div>
       <h1 className="text-2xl font-bold text-foreground">Теория пройдена!</h1>
-      <p className="text-muted-foreground">Все блоки завершены. Переходи к практике или посмотри итоги с ответами.</p>
+      <p className="text-muted-foreground">Все блоки завершены. Переходи к обучению на кейсах или посмотри итоги с ответами.</p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <Link
           href="/theory-complete"
@@ -640,7 +881,7 @@ function DoneScreen({ onReview }: { onReview: () => void }) {
       </div>
       <button
         onClick={() => {
-          localStorage.removeItem("vv_theory_v2");
+          localStorage.removeItem(storageKey);
           window.location.reload();
         }}
         className="text-xs text-muted-foreground hover:text-foreground underline"
