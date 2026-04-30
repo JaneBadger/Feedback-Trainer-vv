@@ -1,177 +1,160 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useRole, type UserRole } from "@/contexts/role-context";
 
-const WHAT_INSIDE = [
+const ROLES: { value: UserRole; label: string; subtitle: string; icon: React.ReactNode }[] = [
   {
+    value: "leader",
+    label: "Я лидер команды",
+    subtitle: "Даю обратную связь сотрудникам — по задачам, поведению, результатам",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-        <path d="M11 3L13.5 8.5L19.5 9.4L15 13.7L16.1 19.5L11 16.8L5.9 19.5L7 13.7L2.5 9.4L8.5 8.5L11 3Z"
-          fill="currentColor" opacity="0.2" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="9" r="4" stroke="currentColor" strokeWidth="1.8"/>
+        <path d="M6 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M20 6l2 2-2 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M22 8H19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
       </svg>
     ),
-    title: "Теория",
-    desc: "ДНК ВкусВилла, клиентократия, три типа ОС и четыре модели формулировок — всё в одном справочнике",
-    href: "/theory",
-    color: "from-purple-100 to-purple-50 border-purple-200",
-    textColor: "text-purple-700",
   },
   {
+    value: "member",
+    label: "Я сотрудник",
+    subtitle: "Даю обратную связь коллегам — по совместной работе, коммуникации, поддержке",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-        <rect x="3" y="5" width="16" height="13" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-        <path d="M7 9H15M7 13H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="10" cy="9" r="3.5" stroke="currentColor" strokeWidth="1.8"/>
+        <circle cx="18" cy="9" r="3.5" stroke="currentColor" strokeWidth="1.8"/>
+        <path d="M3 24c0-3.9 3.1-7 7-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M25 24c0-3.9-3.1-7-7-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M10 17c1.1-.7 2.6-1 4-1s2.9.3 4 1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M11 24c0-1.7.5-3.2 1.4-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M17 24c0-1.7-.5-3.2-1.4-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
       </svg>
     ),
-    title: "Кейсы и уроки",
-    desc: "12 реальных рабочих ситуаций — выбираешь вариант, объясняешь выбор, получаешь разбор через принципы ВкусВилла",
-    href: "/learn",
-    color: "from-pink-100 to-pink-50 border-pink-200",
-    textColor: "text-pink-700",
-  },
-  {
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-        <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="1.5"/>
-        <path d="M8 11L10 13L14 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-      </svg>
-    ),
-    title: "Практика",
-    desc: "Пишешь свою формулировку — ИИ оценивает тон, конкретику, соответствие модели и предлагает улучшенный вариант",
-    href: "/practice",
-    color: "from-purple-100 to-pink-50 border-purple-200",
-    textColor: "text-purple-700",
-  },
-  {
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-        <path d="M11 4C11 4 5 8.5 5 13C5 16.3 7.7 19 11 19C14.3 19 17 16.3 17 13C17 8.5 11 4 11 4Z"
-          stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
-        <path d="M11 19V13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-      </svg>
-    ),
-    title: "Свои кейсы с ИИ",
-    desc: "Описываешь реальную ситуацию из своей практики — ИИ предлагает формулировку и объясняет, почему именно так",
-    href: "/free",
-    color: "from-pink-100 to-purple-50 border-pink-200",
-    textColor: "text-pink-700",
-  },
-];
-
-const HOW_IT_WORKS = [
-  {
-    step: "1",
-    label: "Сначала — теория и кейсы",
-    text: "Читаешь справочник: ДНК ВкусВилла, клиентократия, три типа ОС. Потом разбираешь 12 кейсов с вариантами ответа — получаешь разбор через принципы компании.",
-    href: "/theory",
-    linkText: "Открыть теорию",
-  },
-  {
-    step: "2",
-    label: "Затем — практика на кейсах",
-    text: "Тренажёр даёт случайный кейс каждый день. Пишешь обратную связь своими словами — ИИ оценивает по 5 критериям, находит проблемы и показывает улучшенный вариант.",
-    href: "/practice",
-    linkText: "Перейти к практике",
-  },
-  {
-    step: "3",
-    label: "Потом — разбираешь свои ситуации",
-    text: "Описываешь реальную рабочую ситуацию — ИИ помогает сформулировать обратную связь и объясняет через ценности ВкусВилла. Обращайся к нему за помощью в любой момент.",
-    href: "/free",
-    linkText: "Разобрать свою ситуацию",
   },
 ];
 
 export default function HomePage() {
+  const { role, roleChosen, chooseRole, setRole } = useRole();
+  const [, navigate] = useLocation();
+
+  const handleRoleAndGo = (selectedRole: UserRole, path: string) => {
+    chooseRole(selectedRole);
+    navigate(path);
+  };
+
   return (
     <div className="flex flex-col">
-      {/* Hero */}
       <div className="relative overflow-hidden bg-gradient-to-br from-primary via-purple-500 to-pink-400 text-white">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-10 left-10 w-64 h-64 rounded-full bg-white blur-3xl" />
           <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full bg-pink-200 blur-3xl" />
         </div>
-        <div className="relative max-w-5xl mx-auto px-4 py-16 md:py-20 text-center space-y-6">
+        <div className="relative max-w-3xl mx-auto px-4 py-14 text-center space-y-8">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/20 text-white text-xs font-medium backdrop-blur-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
             Тренажёр с разбором от ИИ
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
-            Тренажёр ОС ВВ
-          </h1>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto leading-relaxed">
-            Практикуй обратную связь через реальные кейсы ВкусВилла — получай разбор от ИИ, учись говорить честно, конкретно и с заботой
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href="/theory"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-primary font-semibold hover:bg-white/90 transition-all shadow-md"
-            >
-              Начать с теории
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </Link>
-            <Link
-              href="/learn"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/20 text-white font-medium hover:bg-white/30 transition-all backdrop-blur-sm"
-            >
-              Сразу к кейсам
-            </Link>
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
+              Тренажёр ОС ВВ
+            </h1>
+            <p className="text-lg text-white/80 max-w-xl mx-auto leading-relaxed mt-3">
+              Практикуй обратную связь через реальные кейсы ВкусВилла
+            </p>
           </div>
-          <div className="flex items-center justify-center gap-6 pt-4 text-white/70 text-xs">
-            <span>12 кейсов</span>
+
+          <div className="space-y-3">
+            <p className="text-white/90 text-sm font-medium">Кто ты?</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+              {ROLES.map((r) => {
+                const selected = role === r.value && roleChosen;
+                return (
+                  <button
+                    key={r.value}
+                    onClick={() => setRole(r.value)}
+                    className={`group text-left p-4 rounded-2xl border-2 transition-all ${
+                      selected
+                        ? "bg-white text-primary border-white shadow-lg scale-[1.02]"
+                        : "bg-white/10 border-white/30 text-white hover:bg-white/20 hover:border-white/60 backdrop-blur-sm"
+                    }`}
+                  >
+                    <div className={`mb-2 ${selected ? "text-primary" : "text-white/90"}`}>
+                      {r.icon}
+                    </div>
+                    <p className={`font-semibold text-sm leading-snug ${selected ? "text-primary" : "text-white"}`}>
+                      {r.label}
+                    </p>
+                    <p className={`text-xs mt-1 leading-relaxed ${selected ? "text-primary/70" : "text-white/60"}`}>
+                      {r.subtitle}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-1">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                onClick={() => handleRoleAndGo(role, "/theory")}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-primary font-semibold hover:bg-white/90 transition-all shadow-md"
+              >
+                Начать с теории
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+              <button
+                onClick={() => handleRoleAndGo(role, "/learn")}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/20 text-white font-medium hover:bg-white/30 transition-all backdrop-blur-sm"
+              >
+                Сразу к кейсам
+              </button>
+            </div>
+            <p className="text-white/50 text-xs">
+              Роль можно изменить в любой момент в шапке сайта
+            </p>
+          </div>
+
+          <div className="flex items-center justify-center gap-6 text-white/60 text-xs">
+            <span>3 блока теории</span>
             <span>·</span>
-            <span>4 модели ОС</span>
+            <span>9 проверочных вопросов</span>
             <span>·</span>
-            <span>ДНК ВкусВилла</span>
-            <span>·</span>
-            <span>Клиентократия</span>
+            <span>Кейсы с ИИ</span>
           </div>
         </div>
       </div>
 
       <div className="max-w-5xl mx-auto px-4 py-14 space-y-16 w-full">
-        {/* What's inside */}
-        <div>
-          <div className="text-center mb-8">
-            <h2 className="text-xl font-bold text-foreground">Что внутри тренажёра</h2>
-            <p className="text-muted-foreground text-sm mt-1">Четыре раздела — полный путь от теории до практики на реальных ситуациях</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {WHAT_INSIDE.map((item) => (
-              <Link
-                key={item.title}
-                href={item.href}
-                className={`group bg-gradient-to-br ${item.color} border rounded-2xl p-6 space-y-3 hover:shadow-md transition-all`}
-              >
-                <div className={`w-10 h-10 rounded-xl bg-white/70 flex items-center justify-center ${item.textColor}`}>
-                  {item.icon}
-                </div>
-                <div>
-                  <h3 className="font-semibold text-foreground flex items-center gap-2">
-                    {item.title}
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className={`opacity-0 group-hover:opacity-100 transition-opacity ${item.textColor}`}>
-                      <path d="M2 7H12M8 3L12 7L8 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed mt-1">{item.desc}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* How it works */}
         <div>
           <div className="text-center mb-8">
             <h2 className="text-xl font-bold text-foreground">Как проходит обучение</h2>
-            <p className="text-muted-foreground text-sm mt-1">Три последовательных шага — от теории к своей практике</p>
+            <p className="text-muted-foreground text-sm mt-1">Три шага — теория, проверка знаний, практика</p>
           </div>
           <div className="space-y-4">
-            {HOW_IT_WORKS.map((item, i) => (
+            {[
+              {
+                step: "1", color: "bg-primary text-primary-foreground",
+                label: "Выбери роль и читай теорию",
+                text: "Три блока: модели ОС, типичные ошибки, ДНК ВкусВилла. После каждого блока — 3 проверочных вопроса. Отвечаешь правильно — открывается следующий блок.",
+                href: "/theory", linkText: "Открыть теорию",
+              },
+              {
+                step: "2", color: "bg-pink-100 text-pink-700",
+                label: "Тренируйся на кейсах",
+                text: "Получаешь реальную рабочую ситуацию. Выбираешь вариант ОС и объясняешь свой выбор — ИИ даёт разбор через принципы ВкусВилла.",
+                href: "/learn", linkText: "Перейти к кейсам",
+              },
+              {
+                step: "3", color: "bg-purple-100 text-purple-700",
+                label: "Практикуй в свободном режиме",
+                text: "Пишешь обратную связь своими словами — ИИ оценивает по 5 критериям, предлагает улучшенный вариант. Или разбираешь реальную ситуацию из жизни.",
+                href: "/practice", linkText: "Открыть практику",
+              },
+            ].map((item) => (
               <div key={item.step} className="flex gap-5 p-5 bg-card border border-border rounded-2xl hover:shadow-sm transition-shadow">
-                <div className={`w-9 h-9 rounded-full text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 ${
-                  i === 0 ? "bg-primary text-primary-foreground" : i === 1 ? "bg-pink-100 text-pink-700" : "bg-purple-100 text-purple-700"
-                }`}>
+                <div className={`w-9 h-9 rounded-full text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 ${item.color}`}>
                   {item.step}
                 </div>
                 <div className="flex-1">
@@ -189,39 +172,12 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Theoretical basis */}
-        <div className="bg-gradient-to-r from-primary/5 to-pink-50 border border-primary/20 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-base font-bold text-foreground">Теоретическая основа</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <p className="text-sm font-semibold text-primary">ДНК ВкусВилла</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Эволюционная цель, три ценности и принципы лидера — то, на чём строится вся обратная связь в компании. Хорошая ОС соответствует ценностям ВВ, а не только технике.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <p className="text-sm font-semibold text-pink-600">Клиентократия</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Система, где каждое решение принимается через вопрос «что лучше для покупателя?». В обратной связи это означает — говорить честно, конкретно и с заботой о человеке.
-              </p>
-            </div>
-          </div>
-          <Link href="/theory" className="inline-flex items-center gap-1.5 text-sm text-primary font-medium hover:underline">
-            Открыть полный справочник
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M2 7H12M8 3L12 7L8 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </Link>
-        </div>
-
-        {/* Safety note */}
         <div className="p-4 rounded-xl bg-muted/60 border border-border">
           <p className="text-sm text-muted-foreground leading-relaxed text-center">
             Тренажёр не оценивает тебя как личность — только анализирует конкретные формулировки и помогает их улучшить. Здесь безопасная среда для практики.
           </p>
         </div>
       </div>
-
     </div>
   );
 }

@@ -7,6 +7,7 @@ import LearnPage from "@/pages/learn";
 import PracticePage from "@/pages/practice";
 import FreePage from "@/pages/free";
 import TheoryPage from "@/pages/theory";
+import TheoryCompletePage from "@/pages/theory-complete";
 import DashboardPage from "@/pages/dashboard";
 import NotFound from "@/pages/not-found";
 import { RoleProvider, useRole, type UserRole } from "@/contexts/role-context";
@@ -34,7 +35,7 @@ function RoleToggle() {
   const { role, setRole } = useRole();
   const options: { value: UserRole; label: string }[] = [
     { value: "leader", label: "Я лидер" },
-    { value: "member", label: "Я участник" },
+    { value: "member", label: "Я сотрудник" },
   ];
   return (
     <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted border border-border">
@@ -93,6 +94,7 @@ function Router() {
     <Switch>
       <Route path="/" component={HomePage} />
       <Route path="/theory" component={TheoryPage} />
+      <Route path="/theory-complete" component={TheoryCompletePage} />
       <Route path="/learn" component={LearnPage} />
       <Route path="/practice" component={PracticePage} />
       <Route path="/free" component={FreePage} />
