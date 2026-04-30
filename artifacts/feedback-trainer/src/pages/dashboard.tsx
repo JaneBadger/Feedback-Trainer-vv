@@ -252,6 +252,10 @@ export default function DashboardPage() {
       )}
 
       <div>
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-3">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M7 12L3 8L7 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          На главную
+        </Link>
         <h1 className="text-2xl font-bold text-foreground mb-1">Мой прогресс</h1>
         <p className="text-muted-foreground text-sm">
           Пройденные уроки, оценки и план на каждый день

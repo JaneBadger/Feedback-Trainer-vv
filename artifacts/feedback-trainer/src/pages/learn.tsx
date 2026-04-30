@@ -185,6 +185,10 @@ export default function LearnPage() {
   if (!started) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-8">
+        <Link href="/theory" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M7 12L3 8L7 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          Назад к теории
+        </Link>
         <div className="space-y-2">
           <h1 className="text-2xl font-bold text-foreground">Микрообучение через кейсы</h1>
           <p className="text-muted-foreground text-sm">
@@ -258,10 +262,10 @@ export default function LearnPage() {
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </Link>
           <Link
-            href="/free"
+            href="/learn"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-border bg-card font-semibold hover:bg-muted/50 transition-all text-foreground"
           >
-            Разобрать свою ситуацию
+            Пройти ещё раз
           </Link>
         </div>
       </div>
@@ -275,6 +279,13 @@ export default function LearnPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
+      <div className="flex items-center gap-3">
+        <Link href="/theory" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M7 12L3 8L7 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          Теория
+        </Link>
+        <span className="text-muted-foreground/40">·</span>
+      </div>
       <div className="flex items-center justify-between">
         <div className="space-y-0.5">
           <h1 className="text-xl font-bold text-foreground">Микрообучение</h1>

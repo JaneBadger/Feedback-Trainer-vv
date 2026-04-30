@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from "react";
+import { Link } from "wouter";
 import {
   useGetRandomCase,
   useAnalyzeFeedback,
@@ -115,6 +116,10 @@ export default function PracticePage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
+      <Link href="/learn" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M7 12L3 8L7 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        Назад к кейсам
+      </Link>
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Практика кейсов</h1>
@@ -317,7 +322,7 @@ export default function PracticePage() {
             </div>
           </div>
 
-          <div className="text-center pt-2">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <button
               onClick={handleNextCase}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-all shadow-sm"
@@ -325,6 +330,12 @@ export default function PracticePage() {
               Следующий кейс
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
             </button>
+            <Link
+              href="/free"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-all"
+            >
+              Разобрать свою ситуацию →
+            </Link>
           </div>
         </div>
       )}

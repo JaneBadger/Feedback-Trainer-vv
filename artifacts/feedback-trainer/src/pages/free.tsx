@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { Link } from "wouter";
 import { useAnalyzeSituation } from "@workspace/api-client-react";
 
 const MODEL_LABELS: Record<string, string> = {
@@ -41,6 +42,10 @@ export default function FreePage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
+      <Link href="/practice" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M7 12L3 8L7 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        Назад к практике
+      </Link>
       <div>
         <h1 className="text-2xl font-bold text-foreground">Разобрать свою ситуацию</h1>
         <p className="text-muted-foreground text-sm mt-1">
