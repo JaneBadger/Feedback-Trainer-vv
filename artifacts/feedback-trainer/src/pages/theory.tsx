@@ -407,15 +407,15 @@ function StackBlock({
   onNext: () => void;
 }) {
   const answeredCount = answers.filter((a) => a !== null).length;
-  const allDone = answeredCount === items.length;
-  const visibleCount = Math.min(answeredCount + 1, items.length);
+  const [confirmed, setConfirmed] = useState(() => answeredCount);
+  const visibleCount = Math.min(confirmed + 1, items.length);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (answeredCount > 0) {
+    if (confirmed > 0) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [answeredCount]);
+  }, [confirmed]);
 
   return (
     <section className="space-y-8">
@@ -434,18 +434,12 @@ function StackBlock({
             onSelect={(sel) => onAnswer(i, sel)}
             questionNum={i + 1}
             total={items.length}
+            onNext={i < items.length - 1
+              ? () => setConfirmed((prev) => prev + 1)
+              : onNext}
           />
         </div>
       ))}
-
-      {allDone && (
-        <button
-          onClick={onNext}
-          className="w-full py-3.5 rounded-2xl bg-primary text-primary-foreground font-bold text-base hover:bg-primary/90 transition-all shadow-md"
-        >
-          Дальше →
-        </button>
-      )}
     </section>
   );
 }
@@ -462,15 +456,15 @@ function MistakesBlock({
   onNext: () => void;
 }) {
   const answeredCount = answers.filter((a) => a !== null).length;
-  const allDone = answeredCount === MISTAKES_QUESTIONS.length;
-  const visibleCount = Math.min(answeredCount + 1, MISTAKES_QUESTIONS.length);
+  const [confirmed, setConfirmed] = useState(() => answeredCount);
+  const visibleCount = Math.min(confirmed + 1, MISTAKES_QUESTIONS.length);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (answeredCount > 0) {
+    if (confirmed > 0) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [answeredCount]);
+  }, [confirmed]);
 
   return (
     <section className="space-y-6">
@@ -530,19 +524,13 @@ function MistakesBlock({
               onSelect={(sel) => onAnswer(i, sel)}
               questionNum={i + 1}
               total={MISTAKES_QUESTIONS.length}
+              onNext={i < MISTAKES_QUESTIONS.length - 1
+                ? () => setConfirmed((prev) => prev + 1)
+                : onNext}
             />
           </div>
         ))}
       </div>
-
-      {allDone && (
-        <button
-          onClick={onNext}
-          className="w-full py-3.5 rounded-2xl bg-primary text-primary-foreground font-bold text-base hover:bg-primary/90 transition-all shadow-md"
-        >
-          Дальше →
-        </button>
-      )}
     </section>
   );
 }
@@ -561,15 +549,15 @@ function DnaBlock({
   onNext: () => void;
 }) {
   const answeredCount = answers.filter((a) => a !== null).length;
-  const allDone = answeredCount === DNA_QUESTIONS.length;
-  const visibleCount = Math.min(answeredCount + 1, DNA_QUESTIONS.length);
+  const [confirmed, setConfirmed] = useState(() => answeredCount);
+  const visibleCount = Math.min(confirmed + 1, DNA_QUESTIONS.length);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (answeredCount > 0) {
+    if (confirmed > 0) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [answeredCount]);
+  }, [confirmed]);
 
   return (
     <section className="space-y-6">
@@ -618,19 +606,13 @@ function DnaBlock({
               onSelect={(sel) => onAnswer(i, sel)}
               questionNum={i + 1}
               total={DNA_QUESTIONS.length}
+              onNext={i < DNA_QUESTIONS.length - 1
+                ? () => setConfirmed((prev) => prev + 1)
+                : onNext}
             />
           </div>
         ))}
       </div>
-
-      {allDone && (
-        <button
-          onClick={onNext}
-          className="w-full py-3.5 rounded-2xl bg-green-600 text-white font-bold text-base hover:bg-green-700 transition-all shadow-md"
-        >
-          Теория пройдена! →
-        </button>
-      )}
     </section>
   );
 }
@@ -681,6 +663,7 @@ function QuizCard({
   onSelect,
   questionNum,
   total,
+  onNext,
 }: {
   question: string;
   options: string[];
@@ -690,6 +673,7 @@ function QuizCard({
   onSelect: (idx: number) => void;
   questionNum: number;
   total: number;
+  onNext?: () => void;
 }) {
   const answered = selected !== null;
   const isCorrect = selected === correct;
@@ -701,11 +685,6 @@ function QuizCard({
         <span className="text-xs font-semibold text-primary uppercase tracking-wide">
           Вопрос {questionNum} из {total}
         </span>
-        {answered && (
-          <span className={`ml-auto text-xs font-semibold px-2 py-0.5 rounded-full ${isCorrect ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
-            {isCorrect ? "✓ Верно" : "→ Посмотри ответ"}
-          </span>
-        )}
       </div>
 
       <p className="text-sm font-semibold text-foreground">{question}</p>
@@ -732,9 +711,29 @@ function QuizCard({
       </div>
 
       {answered && (
-        <div className="p-3 bg-white rounded-xl border border-primary/20">
-          <p className="text-xs font-semibold text-primary mb-1">Объяснение</p>
-          <p className="text-sm text-foreground leading-relaxed">{explanation}</p>
+        <div className="space-y-4 animate-in fade-in-0 slide-in-from-bottom-3 duration-300">
+          <div className={`flex items-center gap-3 px-4 py-3 rounded-xl border ${isCorrect ? "bg-green-50 border-green-300" : "bg-red-50 border-red-200"}`}>
+            <span className={`text-2xl font-bold leading-none ${isCorrect ? "text-green-500" : "text-red-400"}`}>
+              {isCorrect ? "✓" : "✗"}
+            </span>
+            <span className={`font-semibold text-sm ${isCorrect ? "text-green-700" : "text-red-600"}`}>
+              {isCorrect ? "Правильно!" : "Неправильно"}
+            </span>
+          </div>
+
+          <div className="p-4 bg-white rounded-xl border border-primary/20 space-y-1">
+            <p className="text-xs font-semibold text-primary uppercase tracking-wide">Объяснение</p>
+            <p className="text-sm text-foreground leading-relaxed">{explanation}</p>
+          </div>
+
+          {onNext && (
+            <button
+              onClick={onNext}
+              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all"
+            >
+              Дальше →
+            </button>
+          )}
         </div>
       )}
     </div>
