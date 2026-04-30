@@ -77,7 +77,7 @@ export default function LearnPage() {
   const analyzeWrittenMutation = useAnalyzeQuizWritten();
 
   const currentCase = quizCases?.[currentCaseIndex];
-  const totalCases = quizCases?.length ?? 8;
+  const totalCases = quizCases?.length ?? 12;
   const isLastCase = currentCaseIndex >= totalCases - 1;
 
   const handleSelectOption = (optionId: number) => {
@@ -243,7 +243,7 @@ export default function LearnPage() {
         <div className="space-y-2">
           <h2 className="text-2xl font-bold text-foreground">Обучение пройдено</h2>
           <p className="text-muted-foreground">
-            Ты прошёл все {totalCases} учебных кейса. Теперь можно переходить к практике на рабочих кейсах
+            Ты разобрал {totalCases} учебных кейсов. Теперь можно переходить к практике на рабочих кейсах
             или разобрать свою реальную ситуацию.
           </p>
         </div>

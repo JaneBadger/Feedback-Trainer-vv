@@ -3,8 +3,8 @@ import { useAnalyzeSituation } from "@workspace/api-client-react";
 
 const MODEL_LABELS: Record<string, string> = {
   SBI: "SBI (Ситуация — Поведение — Влияние)",
-  BOFF: "BOFF (Поведение — Результат — Чувства — Будущее)",
-  OMRA: "OMRA (Наблюдение — Мотив — Результат — Действие)",
+  BOFF: "BOFF (Поведение — Наблюдение — Чувства — Будущее)",
+  OMRA: "OMRA (Наблюдение — Смысл — Реакция — Альтернатива)",
   Coaching: "Коучинговые вопросы",
 };
 

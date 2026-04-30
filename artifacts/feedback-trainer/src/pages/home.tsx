@@ -217,7 +217,7 @@ export default function HomePage() {
         {/* Safety note */}
         <div className="p-4 rounded-xl bg-muted/60 border border-border">
           <p className="text-sm text-muted-foreground leading-relaxed text-center">
-            Тренажёр не оценивает вас как личность — только анализирует конкретные формулировки и помогает их улучшить. Здесь безопасная среда для практики.
+            Тренажёр не оценивает тебя как личность — только анализирует конкретные формулировки и помогает их улучшить. Здесь безопасная среда для практики.
           </p>
         </div>
       </div>
