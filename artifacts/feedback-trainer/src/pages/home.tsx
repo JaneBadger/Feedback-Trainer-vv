@@ -1,5 +1,20 @@
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useRole, type UserRole } from "@/contexts/role-context";
+
+function useTheoryDone() {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("vv_theory_v2");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setDone(parsed.step === "done");
+      }
+    } catch {}
+  }, []);
+  return done;
+}
 
 const ROLES: { value: UserRole; label: string; subtitle: string; icon: React.ReactNode }[] = [
   {
@@ -36,6 +51,7 @@ const ROLES: { value: UserRole; label: string; subtitle: string; icon: React.Rea
 export default function HomePage() {
   const { role, roleChosen, chooseRole, setRole } = useRole();
   const [, navigate] = useLocation();
+  const theoryDone = useTheoryDone();
 
   const handleRoleAndGo = (selectedRole: UserRole, path: string) => {
     chooseRole(selectedRole);
@@ -104,12 +120,14 @@ export default function HomePage() {
                   <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </button>
-              <button
-                onClick={() => handleRoleAndGo(role, "/learn")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/20 text-white font-medium hover:bg-white/30 transition-all backdrop-blur-sm"
-              >
-                Сразу к кейсам
-              </button>
+              {theoryDone && (
+                <button
+                  onClick={() => handleRoleAndGo(role, "/learn")}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/20 text-white font-medium hover:bg-white/30 transition-all backdrop-blur-sm"
+                >
+                  Сразу к кейсам
+                </button>
+              )}
             </div>
             <p className="text-white/50 text-xs">
               Роль можно изменить в любой момент в шапке сайта
