@@ -146,7 +146,7 @@ export default function HomePage() {
           <div className="flex items-center justify-center gap-6 text-white/60 text-xs">
             <span>5 блоков теории</span>
             <span>·</span>
-            <span>15 вопросов для самопроверки</span>
+            <span>18 вопросов для самопроверки</span>
             <span>·</span>
             <span>Кейсы с разбором от ИИ</span>
           </div>
