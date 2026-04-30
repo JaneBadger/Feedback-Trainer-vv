@@ -9,6 +9,7 @@ import FreePage from "@/pages/free";
 import TheoryPage from "@/pages/theory";
 import DashboardPage from "@/pages/dashboard";
 import NotFound from "@/pages/not-found";
+import { RoleProvider, useRole, type UserRole } from "@/contexts/role-context";
 
 const queryClient = new QueryClient();
 
@@ -29,12 +30,37 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
   );
 }
 
+function RoleToggle() {
+  const { role, setRole } = useRole();
+  const options: { value: UserRole; label: string }[] = [
+    { value: "leader", label: "Я лидер" },
+    { value: "member", label: "Я участник" },
+  ];
+  return (
+    <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted border border-border">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          onClick={() => setRole(o.value)}
+          className={`text-xs px-2.5 py-1 rounded-md font-medium transition-all ${
+            role === o.value
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2 shrink-0">
             <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path d="M2 10L5 7L7 9L10 5L12 7" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -49,6 +75,7 @@ function Layout({ children }: { children: React.ReactNode }) {
             <NavLink href="/free">Свой кейс</NavLink>
             <NavLink href="/dashboard">Прогресс</NavLink>
           </nav>
+          <RoleToggle />
         </div>
       </header>
       <main className="flex-1">{children}</main>
@@ -79,11 +106,13 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Layout>
-            <Router />
-          </Layout>
-        </WouterRouter>
+        <RoleProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Layout>
+              <Router />
+            </Layout>
+          </WouterRouter>
+        </RoleProvider>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

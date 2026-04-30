@@ -178,3 +178,18 @@ export interface ProgressStats {
   averageScore: number;
   sessionCount: number;
 }
+
+export type GetQuizCasesParams = {
+  /**
+   * User role — leader gets leader cases, member gets member cases
+   */
+  role?: GetQuizCasesRole;
+};
+
+export type GetQuizCasesRole =
+  (typeof GetQuizCasesRole)[keyof typeof GetQuizCasesRole];
+
+export const GetQuizCasesRole = {
+  leader: "leader",
+  member: "member",
+} as const;

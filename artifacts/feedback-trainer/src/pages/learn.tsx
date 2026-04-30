@@ -5,6 +5,7 @@ import {
   useAnalyzeQuizAnswer,
   useAnalyzeQuizWritten,
 } from "@workspace/api-client-react";
+import { useRole } from "@/contexts/role-context";
 
 type Phase = "choice" | "why" | "ai-feedback" | "write-own" | "written-result";
 
@@ -67,7 +68,8 @@ function CheckIcon({ ok }: { ok: boolean }) {
 }
 
 export default function LearnPage() {
-  const { data: quizCases, isLoading } = useGetQuizCases();
+  const { role } = useRole();
+  const { data: quizCases, isLoading } = useGetQuizCases({ role });
   const [started, setStarted] = useState(false);
   const [currentCaseIndex, setCurrentCaseIndex] = useState(0);
   const [completedCount, setCompletedCount] = useState(0);

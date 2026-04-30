@@ -86,6 +86,14 @@ paths:
       operationId: getQuizCases
       tags: [quiz]
       summary: Get all training quiz cases (Stage 1)
+      parameters:
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [leader, member]
+          description: User role — leader gets leader cases, member gets member cases
       responses:
         "200":
           description: List of quiz cases with answer options

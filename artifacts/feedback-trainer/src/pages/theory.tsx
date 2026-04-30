@@ -1,4 +1,7 @@
+import { useRole } from "@/contexts/role-context";
+
 export default function TheoryPage() {
+  const { role } = useRole();
   return (
     <div className="max-w-4xl mx-auto px-4 py-10 space-y-10">
       <div>
@@ -34,7 +37,7 @@ export default function TheoryPage() {
         </div>
       </Section>
 
-      <Section title="ДНК лидера ВкусВилла">
+      <Section title={role === "member" ? "ДНК сотрудника ВВ" : "ДНК лидера ВкусВилла"}>
         <div className="grid md:grid-cols-2 gap-3">
           {LEADER_PRINCIPLES.map((p) => (
             <PrincipleCard key={p.title} title={p.title} desc={p.desc} />

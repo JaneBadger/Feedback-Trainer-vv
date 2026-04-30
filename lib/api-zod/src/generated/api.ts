@@ -60,6 +60,13 @@ export const GetRandomCaseResponse = zod.object({
 /**
  * @summary Get all training quiz cases (Stage 1)
  */
+export const GetQuizCasesQueryParams = zod.object({
+  role: zod
+    .enum(["leader", "member"])
+    .optional()
+    .describe("User role — leader gets leader cases, member gets member cases"),
+});
+
 export const GetQuizCasesResponseItem = zod.object({
   id: zod.string(),
   title: zod.string(),

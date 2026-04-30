@@ -21,6 +21,7 @@ import type {
   AnalyzeSituationBody,
   Case,
   FeedbackAnalysis,
+  GetQuizCasesParams,
   HealthStatus,
   ProgressStats,
   QuizAnswerBody,
@@ -335,41 +336,57 @@ export function useGetRandomCase<
 /**
  * @summary Get all training quiz cases (Stage 1)
  */
-export const getGetQuizCasesUrl = () => {
-  return `/api/quiz-cases`;
+export const getGetQuizCasesUrl = (params?: GetQuizCasesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/quiz-cases?${stringifiedParams}`
+    : `/api/quiz-cases`;
 };
 
 export const getQuizCases = async (
+  params?: GetQuizCasesParams,
   options?: RequestInit,
 ): Promise<QuizCase[]> => {
-  return customFetch<QuizCase[]>(getGetQuizCasesUrl(), {
+  return customFetch<QuizCase[]>(getGetQuizCasesUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetQuizCasesQueryKey = () => {
-  return [`/api/quiz-cases`] as const;
+export const getGetQuizCasesQueryKey = (params?: GetQuizCasesParams) => {
+  return [`/api/quiz-cases`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetQuizCasesQueryOptions = <
   TData = Awaited<ReturnType<typeof getQuizCases>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getQuizCases>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: GetQuizCasesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getQuizCases>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetQuizCasesQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getGetQuizCasesQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getQuizCases>>> = ({
     signal,
-  }) => getQuizCases({ signal, ...requestOptions });
+  }) => getQuizCases(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getQuizCases>>,
@@ -390,15 +407,18 @@ export type GetQuizCasesQueryError = ErrorType<unknown>;
 export function useGetQuizCases<
   TData = Awaited<ReturnType<typeof getQuizCases>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getQuizCases>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetQuizCasesQueryOptions(options);
+>(
+  params?: GetQuizCasesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getQuizCases>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetQuizCasesQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
