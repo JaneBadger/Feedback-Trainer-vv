@@ -1,20 +1,6 @@
-import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useRole, type UserRole } from "@/contexts/role-context";
-
-function useTheoryDone() {
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("vv_theory_v2");
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        setDone(parsed.step === "done");
-      }
-    } catch {}
-  }, []);
-  return done;
-}
+import { readProgress, getNextStep } from "@/lib/progress";
 
 const ROLES: { value: UserRole; label: string; subtitle: string; icon: React.ReactNode }[] = [
   {
@@ -51,11 +37,12 @@ const ROLES: { value: UserRole; label: string; subtitle: string; icon: React.Rea
 export default function HomePage() {
   const { role, roleChosen, chooseRole, setRole } = useRole();
   const [, navigate] = useLocation();
-  const theoryDone = useTheoryDone();
+  const progress = readProgress(role);
+  const next = getNextStep(progress);
 
-  const handleRoleAndGo = (selectedRole: UserRole, path: string) => {
-    chooseRole(selectedRole);
-    navigate(path);
+  const handleStart = () => {
+    chooseRole(role);
+    navigate(next.path);
   };
 
   return (
@@ -109,25 +96,47 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="space-y-3 pt-1">
+          <div className="space-y-4 pt-1">
+            {progress.theoryStarted && (
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                {[
+                  { label: "Теория",     done: progress.theoryDone   },
+                  { label: "Обучение",   done: progress.learnDone    },
+                  { label: "Практика",   done: progress.practiceDone },
+                  { label: "Свой кейс",  done: false                 },
+                ].map((s, i) => {
+                  const isNext =
+                    (!progress.theoryDone   && i === 0) ||
+                    (progress.theoryDone    && !progress.learnDone    && i === 1) ||
+                    (progress.learnDone     && !progress.practiceDone && i === 2) ||
+                    (progress.practiceDone  && i === 3);
+                  return (
+                    <div key={s.label} className="flex items-center gap-2">
+                      {i > 0 && <span className="text-white/30 text-xs">→</span>}
+                      <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                        s.done
+                          ? "bg-white/30 text-white line-through opacity-70"
+                          : isNext
+                          ? "bg-white text-primary"
+                          : "bg-white/10 text-white/50"
+                      }`}>
+                        {s.done ? "✓ " : ""}{s.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
-                onClick={() => handleRoleAndGo(role, "/theory")}
+                onClick={handleStart}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-primary font-semibold hover:bg-white/90 transition-all shadow-md"
               >
-                Начать с теории
+                {next.label}
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                   <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </button>
-              {theoryDone && (
-                <button
-                  onClick={() => handleRoleAndGo(role, "/learn")}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/20 text-white font-medium hover:bg-white/30 transition-all backdrop-blur-sm"
-                >
-                  Сразу к кейсам
-                </button>
-              )}
             </div>
             <p className="text-white/50 text-xs">
               Роль можно изменить в любой момент в шапке сайта

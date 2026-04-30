@@ -4,8 +4,6 @@ import { useRole } from "@/contexts/role-context";
 
 /* ─── Storage ─────────────────────────────────────────────── */
 
-const STORAGE_KEY = "vv_theory_v2";
-
 type StepId = "types" | "models" | "mistakes" | "dna" | "done";
 
 interface SavedState {
@@ -23,9 +21,9 @@ function nextStep(s: StepId): StepId {
   return STEPS[Math.min(idx + 1, STEPS.length - 1)];
 }
 
-function loadState(): SavedState {
+function loadState(key: string): SavedState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) return JSON.parse(raw) as SavedState;
   } catch {}
   return {
@@ -37,8 +35,8 @@ function loadState(): SavedState {
   };
 }
 
-function persist(s: SavedState) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+function persist(key: string, s: SavedState) {
+  localStorage.setItem(key, JSON.stringify(s));
 }
 
 /* ─── Quiz data ───────────────────────────────────────────── */
@@ -293,12 +291,17 @@ const DNA_QUESTIONS: QItem[] = [
 
 export default function TheoryPage() {
   const { role } = useRole();
-  const [saved, setSaved] = useState<SavedState>(loadState);
+  const storageKey = `vv_theory_v2_${role}`;
+  const [saved, setSaved] = useState<SavedState>(() => loadState(storageKey));
+
+  useEffect(() => {
+    setSaved(loadState(storageKey));
+  }, [storageKey]);
 
   const update = (patch: Partial<SavedState>) => {
     const next = { ...saved, ...patch };
     setSaved(next);
-    persist(next);
+    persist(storageKey, next);
   };
 
   const advance = () => update({ step: nextStep(saved.step) });

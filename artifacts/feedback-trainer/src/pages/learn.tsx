@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
+import { learnKey } from "@/lib/progress";
 
 const MODEL_HINTS: Record<string, { letters: { letter: string; meaning: string }[]; example: string }> = {
   SBI: {
@@ -152,6 +153,12 @@ export default function LearnPage() {
   const currentCase = quizCases?.[currentCaseIndex];
   const totalCases = quizCases?.length ?? 12;
   const isLastCase = currentCaseIndex >= totalCases - 1;
+
+  useEffect(() => {
+    if (!isLoading && currentCaseIndex >= totalCases && totalCases > 0) {
+      localStorage.setItem(learnKey(role), "1");
+    }
+  }, [isLoading, currentCaseIndex, totalCases, role]);
 
   const handleSelectOption = (optionId: number) => {
     if (state.phase !== "choice") return;

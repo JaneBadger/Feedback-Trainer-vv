@@ -6,6 +6,8 @@ import {
   useGetFeedbackProgress,
   getGetRandomCaseQueryKey,
 } from "@workspace/api-client-react";
+import { useRole } from "@/contexts/role-context";
+import { practiceKey } from "@/lib/progress";
 
 const CATEGORY_LABELS: Record<string, string> = {
   recognition: "Признание",
@@ -55,6 +57,7 @@ function ScoreDot({ value }: { value: number }) {
 }
 
 export default function PracticePage() {
+  const { role } = useRole();
   const [excludeId, setExcludeId] = useState<string | undefined>(undefined);
   const [userResponse, setUserResponse] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -74,6 +77,7 @@ export default function PracticePage() {
   const analyzeMutation = useAnalyzeFeedback({
     mutation: {
       onSuccess: () => {
+        localStorage.setItem(practiceKey(role), "1");
         setSubmitted(true);
         setTimeout(() => {
           analysisRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });

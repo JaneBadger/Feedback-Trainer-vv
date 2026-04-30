@@ -11,12 +11,32 @@ import TheoryCompletePage from "@/pages/theory-complete";
 import DashboardPage from "@/pages/dashboard";
 import NotFound from "@/pages/not-found";
 import { RoleProvider, useRole, type UserRole } from "@/contexts/role-context";
+import { readProgress } from "@/lib/progress";
 
 const queryClient = new QueryClient();
 
-function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+function NavLink({
+  href,
+  children,
+  locked,
+}: {
+  href: string;
+  children: React.ReactNode;
+  locked?: boolean;
+}) {
   const [location] = useLocation();
   const isActive = location === href;
+
+  if (locked) {
+    return (
+      <span
+        title="Сначала завершите предыдущий этап"
+        className="text-sm font-medium px-3 py-1.5 rounded-lg text-muted-foreground/40 cursor-not-allowed select-none"
+      >
+        {children}
+      </span>
+    );
+  }
   return (
     <Link
       href={href}
@@ -31,8 +51,23 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
   );
 }
 
+function Nav() {
+  const { role } = useRole();
+  const p = readProgress(role);
+  return (
+    <nav className="flex items-center gap-1">
+      <NavLink href="/theory">Теория</NavLink>
+      <NavLink href="/learn"     locked={!p.theoryDone}>Обучение</NavLink>
+      <NavLink href="/practice"  locked={!p.learnDone}>Практика</NavLink>
+      <NavLink href="/free"      locked={!p.practiceDone}>Свой кейс</NavLink>
+      <NavLink href="/dashboard">Прогресс</NavLink>
+    </nav>
+  );
+}
+
 function RoleToggle() {
   const { role, setRole } = useRole();
+  const [, navigate] = useLocation();
   const options: { value: UserRole; label: string }[] = [
     { value: "leader", label: "Я лидер" },
     { value: "member", label: "Я сотрудник" },
@@ -42,7 +77,12 @@ function RoleToggle() {
       {options.map((o) => (
         <button
           key={o.value}
-          onClick={() => setRole(o.value)}
+          onClick={() => {
+            if (o.value !== role) {
+              setRole(o.value);
+              navigate("/");
+            }
+          }}
           className={`text-xs px-2.5 py-1 rounded-md font-medium transition-all ${
             role === o.value
               ? "bg-primary text-primary-foreground shadow-sm"
@@ -69,13 +109,7 @@ function Layout({ children }: { children: React.ReactNode }) {
             </div>
             <span className="font-semibold text-foreground text-sm">Тренажёр ОС ВВ</span>
           </Link>
-          <nav className="flex items-center gap-1">
-            <NavLink href="/theory">Теория</NavLink>
-            <NavLink href="/learn">Обучение</NavLink>
-            <NavLink href="/practice">Практика</NavLink>
-            <NavLink href="/free">Свой кейс</NavLink>
-            <NavLink href="/dashboard">Прогресс</NavLink>
-          </nav>
+          <Nav />
           <RoleToggle />
         </div>
       </header>

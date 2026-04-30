@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState } from "react";
 
 export type UserRole = "leader" | "member";
 
@@ -17,20 +17,23 @@ const RoleContext = createContext<RoleContextValue>({
 });
 
 const STORAGE_KEY = "vv_role";
-const CHOSEN_KEY = "vv_role_chosen";
+const CHOSEN_KEY  = "vv_role_chosen";
+
+function readStoredRole(): UserRole {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "member" || saved === "leader") return saved;
+  } catch {}
+  return "leader";
+}
+
+function readStoredChosen(): boolean {
+  try { return localStorage.getItem(CHOSEN_KEY) === "1"; } catch { return false; }
+}
 
 export function RoleProvider({ children }: { children: React.ReactNode }) {
-  const [role, setRoleState] = useState<UserRole>("leader");
-  const [roleChosen, setRoleChosen] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "member" || saved === "leader") {
-      setRoleState(saved);
-    }
-    const chosen = localStorage.getItem(CHOSEN_KEY);
-    if (chosen === "1") setRoleChosen(true);
-  }, []);
+  const [role, setRoleState]       = useState<UserRole>(readStoredRole);
+  const [roleChosen, setRoleChosen]= useState<boolean>(readStoredChosen);
 
   const setRole = (r: UserRole) => {
     setRoleState(r);
