@@ -6,6 +6,7 @@ import HomePage from "@/pages/home";
 import LearnPage from "@/pages/learn";
 import PracticePage from "@/pages/practice";
 import FreePage from "@/pages/free";
+import TheoryPage from "@/pages/theory";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -41,6 +42,7 @@ function Layout({ children }: { children: React.ReactNode }) {
             <span className="font-semibold text-foreground text-sm">Тренажёр ОС</span>
           </Link>
           <nav className="flex items-center gap-1">
+            <NavLink href="/theory">Теория</NavLink>
             <NavLink href="/learn">Обучение</NavLink>
             <NavLink href="/practice">Практика</NavLink>
             <NavLink href="/free">Свой кейс</NavLink>
@@ -56,6 +58,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
+      <Route path="/theory" component={TheoryPage} />
       <Route path="/learn" component={LearnPage} />
       <Route path="/practice" component={PracticePage} />
       <Route path="/free" component={FreePage} />
