@@ -4,7 +4,7 @@ import { useRole } from "@/contexts/role-context";
 
 /* ─── Storage ─────────────────────────────────────────────── */
 
-type StepId = "types" | "models" | "mistakes" | "dna" | "comm" | "done";
+type StepId = "intro" | "types" | "models" | "mistakes" | "dna" | "comm" | "done";
 
 interface SavedState {
   step: StepId;
@@ -15,7 +15,7 @@ interface SavedState {
   commAnswers: (number | null)[];
 }
 
-const STEPS: StepId[] = ["types", "models", "mistakes", "dna", "comm", "done"];
+const STEPS: StepId[] = ["intro", "types", "models", "mistakes", "dna", "comm", "done"];
 
 function nextStep(s: StepId): StepId {
   const idx = STEPS.indexOf(s);
@@ -32,7 +32,7 @@ function loadState(key: string): SavedState {
     }
   } catch {}
   return {
-    step: "types",
+    step: "intro",
     typesAnswers: [null, null, null],
     modelsAnswers: [null, null, null, null],
     mistakesAnswers: [null, null, null],
@@ -312,9 +312,21 @@ export default function TheoryPage() {
 
   const advance = () => update({ step: nextStep(saved.step) });
 
+  if (saved.step === "intro") {
+    return <IntroScreen onStart={advance} />;
+  }
+
   if (saved.step === "done") {
     return <DoneScreen storageKey={storageKey} />;
   }
+
+  const STEP_LABELS: Partial<Record<StepId, string>> = {
+    types:    "Типы ОС",
+    models:   "Модели",
+    mistakes: "Ошибки",
+    dna:      "ДНК ВкусВилла",
+    comm:     "Общение",
+  };
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10 space-y-10">
@@ -324,17 +336,23 @@ export default function TheoryPage() {
           На главную
         </Link>
         <h1 className="text-2xl font-bold text-foreground mb-1">Теория и принципы</h1>
-        <div className="flex gap-2 mt-3">
+        <div className="flex gap-3 mt-4">
           {(["types", "models", "mistakes", "dna", "comm"] as StepId[]).map((s) => {
             const idx = STEPS.indexOf(s);
             const cur = STEPS.indexOf(saved.step);
+            const done = cur > idx;
+            const active = cur === idx;
             return (
-              <div
-                key={s}
-                className={`flex-1 h-1.5 rounded-full transition-all ${
-                  cur > idx ? "bg-primary" : cur === idx ? "bg-primary/40" : "bg-muted"
-                }`}
-              />
+              <div key={s} className="flex-1 flex flex-col items-center gap-1.5">
+                <div className={`w-full h-1.5 rounded-full transition-all ${
+                  done ? "bg-primary" : active ? "bg-primary/50" : "bg-muted"
+                }`} />
+                <span className={`text-[10px] leading-tight text-center transition-colors ${
+                  done ? "text-primary/70" : active ? "text-primary font-medium" : "text-muted-foreground/50"
+                }`}>
+                  {STEP_LABELS[s]}
+                </span>
+              </div>
             );
           })}
         </div>
@@ -351,6 +369,12 @@ export default function TheoryPage() {
             update({ typesAnswers: a });
           }}
           onNext={advance}
+          intro={
+            <div className="space-y-2 p-4 rounded-xl bg-muted/50 border border-border text-sm text-muted-foreground leading-relaxed">
+              <p><strong className="text-foreground">Типы обратной связи</strong> — это разные способы, с помощью которых мы влияем на поведение, усиливаем сильные стороны и помогаем корректировать действия в работе.</p>
+              <p>Во ВкусВилл обратная связь — это не оценка человека, а инструмент управления взаимодействием и качеством работы. Поэтому важно понимать, какой именно тип ОС сейчас нужен, чтобы не перепутать поддержку, признание и корректировку.</p>
+            </div>
+          }
         />
       )}
 
@@ -365,6 +389,29 @@ export default function TheoryPage() {
             update({ modelsAnswers: a });
           }}
           onNext={advance}
+          intro={
+            <div className="space-y-3 p-4 rounded-xl bg-muted/50 border border-border text-sm text-muted-foreground leading-relaxed">
+              <p><strong className="text-foreground">Модели обратной связи</strong> — это структурированные способы формулирования ОС, которые помогают говорить с человеком ясно, спокойно и по делу — без перехода на личность, давления или размытых оценок.</p>
+              <p>Если тип ОС отвечает на вопрос «зачем я сейчас это говорю?», то модель отвечает на вопрос «как именно я это формулирую?».</p>
+              <p>Во ВкусВилл модели используются как «каркас речи»: они помогают не терять суть, держать уважительный тон и делать обратную связь понятной и применимой в работе.</p>
+              <div className="pt-2 border-t border-border/60">
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wide mb-2">🧩 Зачем нужны модели</p>
+                <ul className="space-y-1">
+                  {[
+                    "Структурировать мысль и не уходить в эмоции",
+                    "Говорить конкретно, а не общими словами",
+                    "Снижать напряжение в диалоге",
+                    "Помогать человеку быстрее понять, что именно от него ожидается",
+                  ].map((item) => (
+                    <li key={item} className="flex gap-2 items-start">
+                      <span className="text-primary shrink-0 mt-0.5">·</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          }
         />
       )}
 
@@ -416,12 +463,14 @@ function StackBlock({
   answers,
   onAnswer,
   onNext,
+  intro,
 }: {
   blockTitle: string;
   items: QItem[];
   answers: (number | null)[];
   onAnswer: (idx: number, selected: number) => void;
   onNext: () => void;
+  intro?: React.ReactNode;
 }) {
   const answeredCount = answers.filter((a) => a !== null).length;
   const [quizOpen, setQuizOpen] = useState(() => answeredCount > 0);
@@ -445,6 +494,8 @@ function StackBlock({
   return (
     <section className="space-y-8">
       <BlockHeader title={blockTitle} />
+
+      {intro}
 
       <div className="space-y-6">
         {items.map((item, i) => item.content && <div key={i}>{item.content}</div>)}
@@ -854,6 +905,72 @@ function CommBlock({
         </div>
       )}
     </section>
+  );
+}
+
+/* ─── Intro screen ────────────────────────────────────────── */
+
+function IntroScreen({ onStart }: { onStart: () => void }) {
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-12 space-y-8">
+      <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M7 12L3 8L7 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        На главную
+      </Link>
+
+      <div className="text-center space-y-2">
+        <h1 className="text-3xl font-bold text-foreground">Теория и принципы</h1>
+        <p className="text-muted-foreground text-sm">5 блоков · 15 вопросов для самопроверки</p>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+        <div className="text-2xl">👋</div>
+        <h2 className="text-xl font-bold text-foreground">Добро пожаловать</h2>
+
+        <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+          <p>
+            В этом блоке собраны ключевые элементы, которые лежат в основе обратной связи во ВкусВилл: типы обратной связи, модели формулировок и принципы ДНК компании.
+          </p>
+          <p>
+            Здесь нет «теории ради теории» — это рабочие инструменты, которые используются в реальных ситуациях: в переписке, на встречах и в ежедневных коммуникациях.
+          </p>
+          <p>
+            Перед тем как перейти к кейсам, внимательно ознакомься с материалами и проверь себя: насколько тебе понятны логика, структура и различия между подходами.
+          </p>
+          <p>
+            После этого можно переходить к практическим заданиям и разбирать реальные ситуации.
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <p className="text-xs text-muted-foreground text-center font-medium uppercase tracking-wide">Что изучим</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {[
+            { num: "1", title: "Типы обратной связи", desc: "Признание, корректировка, поддержка" },
+            { num: "2", title: "Модели ОС", desc: "SBI, BOFF, OMRA, коучинговые вопросы" },
+            { num: "3", title: "Типичные ошибки", desc: "Что разрушает обратную связь" },
+            { num: "4", title: "ДНК ВкусВилла", desc: "Ценности и принципы компании" },
+            { num: "5", title: "Как мы общаемся", desc: "Памятка по коммуникации" },
+          ].map((item) => (
+            <div key={item.num} className="flex items-start gap-3 p-3 rounded-xl bg-muted/40 border border-border/50">
+              <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{item.num}</span>
+              <div>
+                <p className="text-sm font-semibold text-foreground">{item.title}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <button
+        onClick={onStart}
+        className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all text-sm"
+      >
+        Начать изучение →
+      </button>
+    </div>
   );
 }
 

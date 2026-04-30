@@ -30,7 +30,7 @@ function NavLink({
   if (locked) {
     return (
       <span
-        title="Сначала завершите предыдущий этап"
+        title="Сначала пройди предыдущий этап"
         className="text-sm font-medium px-3 py-1.5 rounded-lg text-muted-foreground/40 cursor-not-allowed select-none"
       >
         {children}

@@ -144,11 +144,11 @@ export default function HomePage() {
           </div>
 
           <div className="flex items-center justify-center gap-6 text-white/60 text-xs">
-            <span>3 блока теории</span>
+            <span>5 блоков теории</span>
             <span>·</span>
-            <span>9 проверочных вопросов</span>
+            <span>15 вопросов для самопроверки</span>
             <span>·</span>
-            <span>Кейсы с ИИ</span>
+            <span>Кейсы с разбором от ИИ</span>
           </div>
         </div>
       </div>
@@ -227,7 +227,7 @@ export default function HomePage() {
                     </Link>
                   ) : (
                     <span className="inline-flex items-center gap-1 mt-2 text-xs text-muted-foreground/50 cursor-not-allowed select-none">
-                      🔒 Завершите предыдущий этап
+                      🔒 Сначала пройди предыдущий этап
                     </span>
                   )}
                 </div>
