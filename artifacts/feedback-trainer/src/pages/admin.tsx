@@ -142,6 +142,12 @@ export default function AdminPage() {
               {loading ? "Загрузка..." : "Войти"}
             </button>
           </form>
+          <a
+            href={BASE + "/"}
+            className="block text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            ← На главную
+          </a>
         </div>
       </div>
     );
@@ -179,13 +185,21 @@ export default function AdminPage() {
             <p className="text-xs text-muted-foreground">Данные в реальном времени</p>
           </div>
         </div>
-        <button
-          onClick={() => fetchStats(key)}
-          disabled={loading}
-          className="px-4 py-2 rounded-xl bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/20 transition-all disabled:opacity-50"
-        >
-          {loading ? "Обновление..." : "↻ Обновить"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => fetchStats(key)}
+            disabled={loading}
+            className="px-4 py-2 rounded-xl bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/20 transition-all disabled:opacity-50"
+          >
+            {loading ? "Обновление..." : "↻ Обновить"}
+          </button>
+          <a
+            href={BASE + "/"}
+            className="px-4 py-2 rounded-xl border border-border text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
+          >
+            ← На главную
+          </a>
+        </div>
       </div>
 
       <div className="max-w-7xl mx-auto p-6 space-y-6">
