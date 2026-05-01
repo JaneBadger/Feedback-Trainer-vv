@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { learnKey } from "@/lib/progress";
+import { syncProgress } from "@/lib/api-sync";
 
 const MODEL_HINTS: Record<string, { letters: { letter: string; meaning: string }[]; example: string }> = {
   SBI: {
@@ -157,6 +158,7 @@ export default function LearnPage() {
   useEffect(() => {
     if (!isLoading && currentCaseIndex >= totalCases && totalCases > 0) {
       localStorage.setItem(learnKey(role), "1");
+      syncProgress({ learnDone: true });
     }
   }, [isLoading, currentCaseIndex, totalCases, role]);
 

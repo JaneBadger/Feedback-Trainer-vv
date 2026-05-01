@@ -2,6 +2,7 @@ import { Switch, Route, Router as WouterRouter, Link, useLocation } from "wouter
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useState, useEffect } from "react";
 import HomePage from "@/pages/home";
 import LearnPage from "@/pages/learn";
 import PracticePage from "@/pages/practice";
@@ -9,9 +10,12 @@ import FreePage from "@/pages/free";
 import TheoryPage from "@/pages/theory";
 import TheoryCompletePage from "@/pages/theory-complete";
 import DashboardPage from "@/pages/dashboard";
+import AdminPage from "@/pages/admin";
 import NotFound from "@/pages/not-found";
+import RegisterModal from "@/components/RegisterModal";
 import { RoleProvider, useRole, type UserRole } from "@/contexts/role-context";
 import { readProgress } from "@/lib/progress";
+import { getUserId } from "@/lib/api-sync";
 
 const queryClient = new QueryClient();
 
@@ -97,6 +101,14 @@ function RoleToggle() {
 }
 
 function Layout({ children }: { children: React.ReactNode }) {
+  const [showRegister, setShowRegister] = useState(false);
+
+  useEffect(() => {
+    if (!getUserId()) {
+      setShowRegister(true);
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-50">
@@ -119,6 +131,7 @@ function Layout({ children }: { children: React.ReactNode }) {
           (с) Команда обучения офиса
         </div>
       </footer>
+      {showRegister && <RegisterModal onDone={() => setShowRegister(false)} />}
     </div>
   );
 }
@@ -144,9 +157,14 @@ function App() {
       <TooltipProvider>
         <RoleProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Layout>
-              <Router />
-            </Layout>
+            <Switch>
+              <Route path="/admin" component={AdminPage} />
+              <Route>
+                <Layout>
+                  <Router />
+                </Layout>
+              </Route>
+            </Switch>
           </WouterRouter>
         </RoleProvider>
         <Toaster />

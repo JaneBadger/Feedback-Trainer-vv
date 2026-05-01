@@ -8,6 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import { useRole } from "@/contexts/role-context";
 import { practiceKey } from "@/lib/progress";
+import { syncProgress } from "@/lib/api-sync";
 
 const CATEGORY_LABELS: Record<string, string> = {
   recognition: "Признание",
@@ -78,6 +79,7 @@ export default function PracticePage() {
     mutation: {
       onSuccess: () => {
         localStorage.setItem(practiceKey(role), "1");
+        syncProgress({ practiceDone: true });
         setSubmitted(true);
         setTimeout(() => {
           analysisRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { useRole } from "@/contexts/role-context";
+import { syncProgress } from "@/lib/api-sync";
 
 /* ─── Storage ─────────────────────────────────────────────── */
 
@@ -343,6 +344,9 @@ export default function TheoryPage() {
     const next = { ...saved, ...patch };
     setSaved(next);
     persist(storageKey, next);
+    if (patch.step) {
+      syncProgress({ theoryStep: patch.step, theoryDone: patch.step === "done" });
+    }
   };
 
   const advance = () => update({ step: nextStep(saved.step) });
