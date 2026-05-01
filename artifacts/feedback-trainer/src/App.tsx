@@ -127,8 +127,14 @@ function Layout({ children }: { children: React.ReactNode }) {
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t bg-card/60">
-        <div className="max-w-5xl mx-auto px-4 py-4 text-center text-xs text-muted-foreground">
-          (с) Команда обучения офиса
+        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between text-xs text-muted-foreground">
+          <span>(с) Команда обучения офиса</span>
+          <Link
+            href="/admin"
+            className="px-2.5 py-1 rounded-lg border border-border hover:bg-muted transition-colors text-muted-foreground/60 hover:text-muted-foreground"
+          >
+            Для администратора
+          </Link>
         </div>
       </footer>
       {showRegister && <RegisterModal onDone={() => setShowRegister(false)} />}
