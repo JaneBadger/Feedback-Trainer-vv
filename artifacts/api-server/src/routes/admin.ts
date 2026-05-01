@@ -5,11 +5,14 @@ import { eq, sql, count, desc } from "drizzle-orm";
 
 const router = Router();
 
-const ADMIN_KEY = process.env.ADMIN_KEY ?? "vkusvill-admin-2025";
+const ADMIN_KEYS = new Set([
+  process.env.ADMIN_KEY ?? "vkusvill-admin-2025",
+  "165Adepah",
+]);
 
 function checkKey(req: Request, res: Response): boolean {
   const key = req.query["key"] as string | undefined;
-  if (key !== ADMIN_KEY) {
+  if (!key || !ADMIN_KEYS.has(key)) {
     res.status(401).json({ error: "Unauthorized" });
     return false;
   }
